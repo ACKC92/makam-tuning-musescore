@@ -1,0 +1,1996 @@
+{
+ "_about": "How each makam's seyir was described in different periods, as \"perde/çeşni\" steps: where the seyir begins, the çeşnis it visits, where it ends. \"Nevâ/Bûselik\" means a bûselik çeşni on the nevâ perde; \"Perde\" means the seyir stops on that perde without a çeşni. SOURCE AND THANKS. These steps follow the \"journeys\" of MakamNetz (İTÜ Türk Musikisi Devlet Konservatuvarı, TÜBİTAK project 122K923, led by Prof. Dr. Ozan Baysal; data and code by Dr. Recep Gül and colleagues; https://github.com/recepgul82/makamNetzData and https://github.com/ProjectMakamNetz). MakamNetz drew them from the treatises named in SOURCES. MakamNetz is also where the idea for this plugin came from. Many thanks to Prof. Dr. Ozan Baysal, Dr. Recep Gül and the MakamNetz team for their work. If this file is removed, the plugin still works: it then shows no period seyir and uses no period çeşnis when it looks for passages. Cite: Baysal, O., Gül, R., Şeftali, Y. C., Yalçın, Z., Çolakoğlu Sarı, G. (2024). \"Introducing MakamNetz: A Virtual Guide to Turkish Makam Universe\". Proceedings of the Sound and Music Computing Conference (SMC 2024), 361-366.",
+ "SOURCES": {
+  "edvar": {
+   "en": "Anatolian edvâr books (15th–17th c.)",
+   "tr": "Anadolu edvâr kitapları (15.–17. yy.)"
+  },
+  "kantemir": {
+   "en": "Kantemiroğlu (c. 1700)",
+   "tr": "Kantemiroğlu (1700 dolayı)"
+  },
+  "nasir_dede": {
+   "en": "Abdülbâki Nâsır Dede (1794)",
+   "tr": "Abdülbâki Nâsır Dede (1794)"
+  },
+  "hasim_bey": {
+   "en": "Hâşim Bey (1853/1864)",
+   "tr": "Hâşim Bey (1853/1864)"
+  },
+  "yekta": {
+   "en": "Rauf Yekta (1922)",
+   "tr": "Rauf Yekta (1922)"
+  },
+  "ozkan": {
+   "en": "İsmail Hakkı Özkan (1984)",
+   "tr": "İsmail Hakkı Özkan (1984)"
+  },
+  "kutlug": {
+   "en": "Yakup Fikret Kutluğ (2000)",
+   "tr": "Yakup Fikret Kutluğ (2000)"
+  }
+ },
+ "SOURCES_FOR_PERIOD": {
+  "edvar": [
+   "edvar"
+  ],
+  "kantemir": [
+   "kantemir"
+  ],
+  "nasir_dede": [
+   "nasir_dede"
+  ],
+  "hasim_bey": [
+   "hasim_bey"
+  ],
+  "yekta": [
+   "yekta"
+  ],
+  "aeu": [
+   "ozkan",
+   "kutlug"
+  ]
+ },
+ "SEYIR": {
+  "rast": {
+   "edvar": [
+    [
+     "Rast/Rast"
+    ],
+    [
+     "Rast/Rast",
+     "Nevâ/Rast",
+     "Yegâh/Rast"
+    ],
+    [
+     "Rast/Perde"
+    ]
+   ],
+   "nasir_dede": [
+    [
+     "Rast/Rast"
+    ],
+    [
+     "Nevâ/Bûselik",
+     "Yegâh/Rast"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ],
+   "hasim_bey": [
+    [
+     "Rast/Rast"
+    ],
+    [
+     "Nevâ/Rast",
+     "Nevâ/Bûselik",
+     "Yegâh/Rast",
+     "Rast/Nikriz"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Rast/Rast"
+    ],
+    [
+     "Nevâ/Rast",
+     "Nevâ/Bûselik",
+     "Segâh/Segâh"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ]
+  },
+  "mahur": {
+   "nasir_dede": [
+    [
+     "Gerdâniye/Rast"
+    ],
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Gerdâniye/Nigâr"
+    ],
+    [
+     "Hüseynî/Nişâbur",
+     "Nevâ/Nigâr"
+    ],
+    [
+     "Rast/Nigâr"
+    ]
+   ]
+  },
+  "suzinak": {
+   "hasim_bey": [
+    [
+     "Çârgâh/Nikriz"
+    ],
+    [
+     "Gerdâniye/Bûselik",
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ],
+   "ozkan": [
+    [
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Çârgâh/Nikriz",
+     "Segâh/Hüzzam",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Rast/Rast",
+     "Segâh/Segâh"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ]
+  },
+  "ussak": {
+   "edvar": [
+    [
+     "Rast/Perde",
+     "Dügâh/Perde"
+    ],
+    [
+     "Dügâh/Uşşak",
+     "Nevâ/Rast"
+    ],
+    [
+     "Dügâh/Perde"
+    ]
+   ],
+   "nasir_dede": [
+    [
+     "Nevâ/Perde",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "hasim_bey": [
+    [
+     "Rast/Perde",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "yekta": [
+    [
+     "Rast/Perde",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Yegâh/Rast",
+     "Nevâ/Bûselik",
+     "Rast/Rast"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Nevâ/Bûselik",
+     "Segâh/Segâh"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ]
+  },
+  "bayati": {
+   "kantemir": [
+    [
+     "Nevâ/Perde",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "yekta": [
+    [
+     "Nevâ/Perde",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Nevâ/Bûselik",
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Uşşak",
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ]
+  },
+  "karcigar": {
+   "yekta": [
+    [
+     "Nevâ/Perde",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Hüseynî/Uşşak",
+     "Nevâ/Hicâz",
+     "Çârgâh/Nikriz"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Dügâh/Uşşak",
+     "Çârgâh/Nikriz"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ]
+  },
+  "huseyni": {
+   "edvar": [
+    [
+     "Dügâh/Hüseynî"
+    ],
+    [
+     "Dügâh/Hüseynî",
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Dügâh/Hüseynî"
+    ]
+   ],
+   "nasir_dede": [
+    [
+     "Hüseynî/Perde",
+     "Dügâh/Hüseynî"
+    ],
+    [
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Dügâh/Hüseynî"
+    ]
+   ],
+   "hasim_bey": [
+    [
+     "Nevâ/Perde",
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Muhayyer/Uşşak"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "yekta": [
+    [
+     "Dügâh/Hüseynî"
+    ],
+    [
+     "Hüseynî/Uşşak",
+     "Nevâ/Bûselik",
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Hüseynî"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Hüseynî/Perde",
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Hüseynî"
+    ]
+   ]
+  },
+  "muhayyer": {
+   "kutlug": [
+    [
+     "Muhayyer/Uşşak"
+    ],
+    [
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Dügâh/Hüseynî"
+    ]
+   ]
+  },
+  "buselik": {
+   "edvar": [
+    [
+     "Hüseynî/Perde"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ],
+    [
+     "Dügâh/Perde"
+    ]
+   ],
+   "yekta": [
+    [
+     "Rast/Nigâr"
+    ],
+    [
+     "Çârgâh/Nigâr",
+     "Nevâ/Bûselik",
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ],
+   "ozkan": [
+    [
+     "Dügâh/Bûselik"
+    ],
+    [
+     "Hüseynî/Uşşak",
+     "Nevâ/Hicâz",
+     "Hüseynî/Kürdî"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Hüseynî/Perde",
+     "Dügâh/Bûselik"
+    ],
+    [
+     "Rast/Nigâr",
+     "Hüseynî/Kürdî"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "nihavend": {
+   "nasir_dede": [
+    [
+     "Nevâ/Perde",
+     "Rast/Bûselik"
+    ],
+    [
+     "Nevâ/Kürdî",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Rast/Bûselik"
+    ]
+   ],
+   "ozkan": [
+    [
+     "Rast/Bûselik"
+    ],
+    [
+     "Nevâ/Kürdî",
+     "Nevâ/Hicâz",
+     "Nevâ/Uşşak",
+     "Kürdî/Nigâr"
+    ],
+    [
+     "Rast/Bûselik"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Rast/Bûselik"
+    ],
+    [
+     "Nevâ/Kürdî",
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Rast/Bûselik"
+    ]
+   ]
+  },
+  "segah": {
+   "kantemir": [
+    [
+     "Rast/Rast"
+    ],
+    [
+     "Segâh/Segâh",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Segâh/Segâh"
+    ]
+   ],
+   "nasir_dede": [
+    [
+     "Segâh/Perde",
+     "Rast/Rast"
+    ],
+    [
+     "Nevâ/Rast",
+     "Yegâh/Rast"
+    ],
+    [
+     "Segâh/Segâh"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Segâh/Segâh"
+    ],
+    [
+     "Rast/Rast",
+     "Nevâ/Rast",
+     "Nevâ/Bûselik",
+     "Nevâ/Uşşak"
+    ],
+    [
+     "Segâh/Segâh"
+    ]
+   ]
+  },
+  "huzzam": {
+   "nasir_dede": [
+    [
+     "Gerdâniye/Perde"
+    ],
+    [
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Segâh/Segâh"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Segâh/Hüzzam"
+    ],
+    [
+     "Nevâ/Hicâz",
+     "Gerdâniye/Bûselik"
+    ],
+    [
+     "Segâh/Segâh"
+    ]
+   ]
+  },
+  "evic": {
+   "kantemir": [
+    [
+     "Nevâ/Rast"
+    ],
+    [
+     "Eviç/Segâh",
+     "Nevâ/Bûselik",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Eviç/Segâh"
+    ],
+    [
+     "Nevâ/Rast",
+     "Nevâ/Bûselik",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ]
+  },
+  "hicaz": {
+   "edvar": [
+    [
+     "Nevâ/Perde"
+    ],
+    [
+     "Dügâh/Hicâz"
+    ],
+    [
+     "Dügâh/Perde"
+    ]
+   ],
+   "nasir_dede": [
+    [
+     "Nevâ/Perde",
+     "Dügâh/Hicâz"
+    ],
+    [
+     "Nevâ/Rast"
+    ],
+    [
+     "Dügâh/Hicâz"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Dügâh/Hicâz"
+    ],
+    [
+     "Nevâ/Rast",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Hicâz"
+    ]
+   ]
+  },
+  "humayun": {
+   "kutlug": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Hicâz",
+     "Bûselik/Nişâbur"
+    ],
+    [
+     "Dügâh/Hicâz"
+    ]
+   ]
+  },
+  "uzzal": {
+   "kutlug": [
+    [
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Dügâh/Uzzâl",
+     "Hüseynî/Kürdî"
+    ],
+    [
+     "Dügâh/Uzzâl"
+    ]
+   ]
+  },
+  "zirguleli_hicaz": {
+   "kutlug": [
+    [
+     "Dügâh/Perde"
+    ],
+    [
+     "Dügâh/Uzzâl",
+     "Hüseynî/Hicâz",
+     "Hüseynî Aşîrân/Hicâz"
+    ],
+    [
+     "Dügâh/Uzzâl"
+    ]
+   ]
+  },
+  "hicazkar": {
+   "ozkan": [
+    [
+     "Gerdâniye/Bûselik"
+    ],
+    [
+     "Nevâ/Hicâz",
+     "Gerdâniye/Hicâz",
+     "Nevâ/Kürdî"
+    ],
+    [
+     "Rast/Uzzâl"
+    ]
+   ]
+  },
+  "neva": {
+   "nasir_dede": [
+    [
+     "Eviç/Segâh"
+    ],
+    [
+     "Nevâ/Rast"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "hasim_bey": [
+    [
+     "Nîm Hicâz/Perde",
+     "Nevâ/Rast"
+    ],
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "ozkan": [
+    [
+     "Nevâ/Rast"
+    ],
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Nevâ/Perde",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Nevâ/Rast",
+     "Eviç/Segâh"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ]
+  },
+  "tahir": {
+   "ozkan": [
+    [
+     "Muhayyer/Perde",
+     "Nevâ/Rast"
+    ],
+    [
+     "Muhayyer/Uşşak",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Muhayyer/Uşşak"
+    ],
+    [
+     "Nevâ/Rast"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ]
+  },
+  "saba": {
+   "hasim_bey": [
+    [
+     "Segâh/Perde",
+     "Dügâh/Sabâ"
+    ],
+    [
+     "Çârgâh/Hicâz"
+    ],
+    [
+     "Dügâh/Sabâ"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Çârgâh/Perde",
+     "Dügâh/Sabâ"
+    ],
+    [
+     "Çârgâh/Hicâz",
+     "Gerdâniye/Hicâz"
+    ],
+    [
+     "Dügâh/Sabâ"
+    ]
+   ]
+  },
+  "kurdi": {
+   "kantemir": [
+    [
+     "Rast/Bûselik"
+    ],
+    [
+     "Dügâh/Kürdî",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Kürdî"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Dügâh/Kürdî"
+    ],
+    [
+     "Nevâ/Bûselik",
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Kürdî"
+    ]
+   ]
+  },
+  "kurdilihicazkar": {
+   "ozkan": [
+    [
+     "Gerdâniye/Kürdî"
+    ],
+    [
+     "Nevâ/Kürdî",
+     "Gerdâniye/Bûselik",
+     "Nevâ/Uşşak"
+    ],
+    [
+     "Rast/Kürdî"
+    ]
+   ]
+  },
+  "nikriz": {
+   "hasim_bey": [
+    [
+     "Rast/Perde",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Nevâ/Rast"
+    ],
+    [
+     "Rast/Nikriz"
+    ]
+   ],
+   "kutlug": [
+    [
+     "Nevâ/Perde",
+     "Rast/Nikriz"
+    ],
+    [
+     "Nevâ/Rast",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Rast/Nikriz"
+    ]
+   ]
+  },
+  "suzinak_zirgule": {
+   "kutlug": [
+    [
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Rast/Uzzâl",
+     "Segâh/Segâh"
+    ],
+    [
+     "Rast/Hicâz"
+    ]
+   ]
+  },
+  "neveser": {
+   "kutlug": [
+    [
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Rast/Nikriz",
+     "Yegâh/Hicâz"
+    ],
+    [
+     "Rast/Nikriz"
+    ]
+   ]
+  },
+  "isfahan": {
+   "kutlug": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Bûselik/Nişâbur"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ]
+  },
+  "gerdaniye": {
+   "kutlug": [
+    [
+     "Gerdâniye/Rast"
+    ],
+    [
+     "Hüseynî/Uşşak",
+     "Nevâ/Rast",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Hüseynî"
+    ]
+   ],
+   "kantemir": [
+    [
+     "Gerdâniye/Perde",
+     "Nevâ/Rast"
+    ],
+    [
+     "Rast/Rast"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ]
+  },
+  "acem": {
+   "kutlug": [
+    [
+     "Acem/Nigâr"
+    ],
+    [
+     "Çârgâh/Nigâr",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ]
+  },
+  "sehnaz": {
+   "kutlug": [
+    [
+     "Nîm Şehnaz/Perde",
+     "Muhayyer/Bûselik"
+    ],
+    [
+     "Hüseynî/Hicâz",
+     "Nevâ/Nikriz"
+    ],
+    [
+     "Dügâh/Uzzâl"
+    ]
+   ],
+   "kantemir": [
+    [
+     "Hüseynî/Hicâz"
+    ],
+    [
+     "Nevâ/Nikriz"
+    ],
+    [
+     "Dügâh/Uzzâl"
+    ]
+   ]
+  },
+  "zavil": {
+   "kutlug": [
+    [
+     "Gerdâniye/Nigâr"
+    ],
+    [
+     "Hüseynî/Nişâbur",
+     "Nevâ/Nigâr",
+     "Rast/Nikriz"
+    ],
+    [
+     "Rast/Nigâr"
+    ]
+   ]
+  },
+  "irak": {
+   "kutlug": [
+    [
+     "Dügâh/Perde",
+     "Irak/Segâh"
+    ],
+    [
+     "Dügâh/Uşşak",
+     "Eviç/Segâh"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ],
+   "nasir_dede": [
+    [
+     "Dügâh/Perde",
+     "Irak/Segâh"
+    ],
+    [
+     "Nevâ/Rast",
+     "Dügâh/Uşşak",
+     "Yegâh/Rast"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ]
+  },
+  "bestenigar": {
+   "kutlug": [
+    [
+     "Çârgâh/Perde",
+     "Dügâh/Sabâ"
+    ],
+    [
+     "Çârgâh/Hicâz",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ]
+  },
+  "ferahnak": {
+   "kutlug": [
+    [
+     "Eviç/Perde",
+     "Nevâ/Rast"
+    ],
+    [
+     "Dügâh/Rast",
+     "Yegâh/Rast"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ],
+   "yekta": [
+    [
+     "Bûselik/Nişâbur"
+    ],
+    [
+     "Nevâ/Rast",
+     "Hüseynî/Uşşak",
+     "Dügâh/Rast"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ]
+  },
+  "evcara": {
+   "kutlug": [
+    [
+     "Eviç/Segâh"
+    ],
+    [
+     "Eviç/Hicâz",
+     "Eviç/Müstear",
+     "Nîm Hicâz/Hicâz"
+    ],
+    [
+     "Irak/Hicâz"
+    ]
+   ]
+  },
+  "suzidil": {
+   "kutlug": [
+    [
+     "Hüseynî/Hicâz"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ],
+    [
+     "Hüseynî Aşîrân/Hicâz"
+    ]
+   ]
+  },
+  "sedaraban": {
+   "kutlug": [
+    [
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Gerdâniye/Bûselik",
+     "Çârgâh/Nikriz",
+     "Rast/Bûselik"
+    ],
+    [
+     "Yegâh/Hicâz"
+    ]
+   ],
+   "ozkan": [
+    [
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Dügâh/Hicâz",
+     "Rast/Nikriz"
+    ],
+    [
+     "Yegâh/Hicâz"
+    ]
+   ],
+   "yekta": [
+    [
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Gerdâniye/Bûselik",
+     "Dügâh/Kürdî"
+    ],
+    [
+     "Yegâh/Hicâz"
+    ]
+   ]
+  },
+  "sevkefza": {
+   "ozkan": [
+    [
+     "Gerdâniye/Hicâz"
+    ],
+    [
+     "Çârgâh/Hicâz",
+     "Çârgâh/Nigâr",
+     "Acem Aşîrân/Nigâr"
+    ],
+    [
+     "Acem Aşîrân/Nikriz"
+    ]
+   ]
+  },
+  "yegah": {
+   "kutlug": [
+    [
+     "Nevâ/Rast"
+    ],
+    [
+     "Nevâ/Bûselik",
+     "Bûselik/Nişâbur",
+     "Yegâh/Rast"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ],
+   "yekta": [
+    [
+     "Nevâ/Rast"
+    ],
+    [
+     "Dügâh/Uşşak",
+     "Hüseynî Aşîrân/Uşşak"
+    ],
+    [
+     "Yegâh/Rast"
+    ]
+   ]
+  },
+  "huseyni_asiran": {
+   "kutlug": [
+    [
+     "Hüseynî/Perde",
+     "Dügâh/Hüseynî"
+    ],
+    [
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Hüseynî Aşîrân/Uşşak"
+    ]
+   ],
+   "yekta": [
+    [
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Rast/Rast"
+    ],
+    [
+     "Hüseynî Aşîrân/Uşşak"
+    ]
+   ]
+  },
+  "nisaburek": {
+   "kutlug": [
+    [
+     "Hüseynî/Bûselik"
+    ],
+    [
+     "Hüseynî/Rast"
+    ],
+    [
+     "Dügâh/Rast"
+    ]
+   ],
+   "nasir_dede": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Bûselik/Nişâburek"
+    ],
+    [
+     "Dügâh/Rast"
+    ]
+   ]
+  },
+  "ferahfeza": {
+   "nasir_dede": [
+    [
+     "Acem/Nigâr"
+    ],
+    [
+     "Çârgâh/Nigâr",
+     "Nevâ/Bûselik",
+     "Dügâh/Uşşak",
+     "Acem Aşîrân/Nigâr"
+    ],
+    [
+     "Yegâh/Bûselik"
+    ]
+   ]
+  },
+  "sultaniyegah": {
+   "yekta": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Hicâz"
+    ],
+    [
+     "Yegâh/Bûselik"
+    ]
+   ]
+  },
+  "dugah": {
+   "ozkan": [
+    [
+     "Dügâh/Sabâ"
+    ],
+    [
+     "Dügâh/Uzzâl",
+     "Nîm Zirgüle/Perde",
+     "Çârgâh/Hicâz"
+    ],
+    [
+     "Dügâh/Sabâ"
+    ]
+   ]
+  },
+  "acemkurdi": {
+   "kutlug": [
+    [
+     "Acem/Nigâr"
+    ],
+    [
+     "Çârgâh/Nigâr",
+     "Dügâh/Uşşak",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Kürdî"
+    ]
+   ]
+  },
+  "muhayyerkurdi": {
+   "kutlug": [
+    [
+     "Muhayyer/Uşşak"
+    ],
+    [
+     "Muhayyer/Kürdî",
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Dügâh/Kürdî"
+    ]
+   ]
+  },
+  "hisarbuselik": {
+   "kutlug": [
+    [
+     "Hüseynî/Uzzâl"
+    ],
+    [
+     "Hüseynî/Kürdî",
+     "Dügâh/Hüseynî"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "sehnazbuselik": {
+   "kutlug": [
+    [
+     "Muhayyer/Perde",
+     "Hüseynî/Hicâz"
+    ],
+    [
+     "Dügâh/Uzzâl"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "hisar": {
+   "kutlug": [
+    [
+     "Hisâr/Perde",
+     "Hüseynî/Uzzâl"
+    ],
+    [
+     "Hüseynî/Kürdî",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Hüseynî"
+    ]
+   ]
+  },
+  "arazbar": {
+   "kutlug": [
+    [
+     "Gerdâniye/Perde",
+     "Nevâ/Uşşak"
+    ],
+    [
+     "Gerdâniye/Bûselik",
+     "Çârgâh/Rast"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ],
+   "nasir_dede": [
+    [
+     "Muhayyer/Perde",
+     "Nevâ/Rast"
+    ],
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ]
+  },
+  "isfahanek": {
+   "ozkan": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Rast"
+    ],
+    [
+     "Dügâh/Sabâ"
+    ]
+   ]
+  },
+  "sultaniirak": {
+   "ozkan": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Rast",
+     "Irak/Segâh"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ]
+  },
+  "huzi": {
+   "kutlug": [
+    [
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Nevâ/Bûselik",
+     "Rast/Rast"
+    ],
+    [
+     "Dügâh/Uşşak"
+    ]
+   ]
+  },
+  "kucek": {
+   "kutlug": [
+    [
+     "Çârgâh/Perde",
+     "Dügâh/Sabâ"
+    ],
+    [
+     "Dügâh/Hüseynî",
+     "Hüseynî/Uşşak",
+     "Çârgâh/Hicâz"
+    ],
+    [
+     "Dügâh/Sabâ"
+    ]
+   ],
+   "nasir_dede": [
+    [
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Çârgâh/Hicâz"
+    ],
+    [
+     "Dügâh/Sabâ"
+    ]
+   ]
+  },
+  "muhayyersunbule": {
+   "ozkan": [
+    [
+     "Muhayyer/Perde",
+     "Acem/Nigâr"
+    ],
+    [
+     "Çârgâh/Hicâz"
+    ],
+    [
+     "Dügâh/Sabâ"
+    ]
+   ]
+  },
+  "sipihr": {
+   "kutlug": [
+    [
+     "Muhayyer/Bûselik"
+    ],
+    [
+     "Hüseynî/Hicâz",
+     "Hüseynî/Uşşak",
+     "Nevâ/Rast",
+     "Dügâh/Hicâz"
+    ],
+    [
+     "Dügâh/Hüseynî"
+    ]
+   ],
+   "ozkan": [
+    [
+     "Hüseynî/Hicâz"
+    ],
+    [
+     "Hüseynî/Uşşak",
+     "Dügâh/Hüseynî",
+     "Çârgâh/Hicâz"
+    ],
+    [
+     "Dügâh/Sabâ"
+    ]
+   ]
+  },
+  "tahirbuselik": {
+   "kutlug": [
+    [
+     "Muhayyer/Perde",
+     "Nevâ/Rast"
+    ],
+    [
+     "Dügâh/Uşşak",
+     "Hüseynî/Kürdî",
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "nevabuselik": {
+   "kutlug": [
+    [
+     "Nevâ/Rast"
+    ],
+    [
+     "Dügâh/Uşşak",
+     "Hüseynî/Kürdî",
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "nevakurdi": {
+   "kutlug": [
+    [
+     "Nevâ/Rast"
+    ],
+    [
+     "Dügâh/Uşşak",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Kürdî"
+    ]
+   ]
+  },
+  "beyatibuselik": {
+   "kutlug": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Uşşak",
+     "Hüseynî/Kürdî",
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "acembuselik": {
+   "kutlug": [
+    [
+     "Acem/Nigâr"
+    ],
+    [
+     "Dügâh/Uşşak",
+     "Çârgâh/Nigâr",
+     "Hüseynî/Kürdî"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "arazbarbuselik": {
+   "kutlug": [
+    [
+     "Nevâ/Uşşak"
+    ],
+    [
+     "Çârgâh/Rast",
+     "Dügâh/Uşşak",
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "muhayyerbuselik": {
+   "kutlug": [
+    [
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Dügâh/Hüseynî",
+     "Hüseynî/Kürdî",
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "gerdaniyebuselik": {
+   "kutlug": [
+    [
+     "Gerdâniye/Rast"
+    ],
+    [
+     "Dügâh/Hüseynî",
+     "Hüseynî/Kürdî",
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "hicazbuselik": {
+   "kutlug": [
+    [
+     "Dügâh/Hicâz"
+    ],
+    [
+     "Nevâ/Bûselik",
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "sababuselik": {
+   "kutlug": [
+    [
+     "Dügâh/Sabâ"
+    ],
+    [
+     "Çârgâh/Hicâz"
+    ],
+    [
+     "Dügâh/Bûselik"
+    ]
+   ]
+  },
+  "sabazemzeme": {
+   "kutlug": [
+    [
+     "Dügâh/Sabâ"
+    ],
+    [
+     "Çârgâh/Hicâz"
+    ],
+    [
+     "Dügâh/Kürdî"
+    ]
+   ]
+  },
+  "pencgah": {
+   "kutlug": [
+    [
+     "Nevâ/Perde",
+     "Rast/Rast"
+    ],
+    [
+     "Nevâ/Bûselik",
+     "Bûselik/Nişâbur",
+     "Dügâh/Rast"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ],
+   "yekta": [
+    [
+     "Rast/Perde",
+     "Segâh/Segâh"
+    ],
+    [
+     "Bûselik/Nişâbur"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ]
+  },
+  "rehavi": {
+   "kutlug": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Uşşak",
+     "Yegâh/Rast"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ]
+  },
+  "pesendide": {
+   "kutlug": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Bûselik/Nişâbur",
+     "Dügâh/Rast"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ]
+  },
+  "sazkar": {
+   "kutlug": [
+    [
+     "Rast/Rast"
+    ],
+    [
+     "Segâh/Segâh",
+     "Dügâh/Uşşak",
+     "Yegâh/Rast"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ]
+  },
+  "sevkidil": {
+   "kutlug": [
+    [
+     "Gerdâniye/Perde",
+     "Nevâ/Rast"
+    ],
+    [
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ]
+  },
+  "selmek": {
+   "kutlug": [
+    [
+     "Rast/Rast"
+    ],
+    [
+     "Dügâh/Hüseynî",
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Rast/Rast"
+    ]
+   ]
+  },
+  "suzidilara": {
+   "kutlug": [
+    [
+     "Çârgâh/Perde",
+     "Rast/Nigâr"
+    ],
+    [
+     "Hüseynî/Nişâbur",
+     "Nevâ/Nigâr"
+    ],
+    [
+     "Rast/Nigâr"
+    ]
+   ],
+   "nasir_dede": [
+    [
+     "Bûselik/Perde",
+     "Rast/Nigâr"
+    ],
+    [
+     "Çârgâh/Nigâr",
+     "Yegâh/Rast"
+    ],
+    [
+     "Rast/Nigâr"
+    ]
+   ]
+  },
+  "nihavendikebir": {
+   "ozkan": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Muhayyer/Hicâz",
+     "Muhayyer/Kürdî",
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Rast/Bûselik"
+    ]
+   ]
+  },
+  "buzurk": {
+   "kutlug": [
+    [
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Dügâh/Bûselik",
+     "Hüseynî Aşîrân/Nişâbur"
+    ],
+    [
+     "Rast/Nigâr"
+    ]
+   ]
+  },
+  "mustear": {
+   "kutlug": [
+    [
+     "Segâh/Müstear"
+    ],
+    [
+     "Segâh/Segâh",
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Segâh/Müstear"
+    ]
+   ]
+  },
+  "vechiarazbar": {
+   "ozkan": [
+    [
+     "Gerdâniye/Bûselik"
+    ],
+    [
+     "Nevâ/Uşşak",
+     "Çârgâh/Rast"
+    ],
+    [
+     "Segâh/Segâh"
+    ]
+   ]
+  },
+  "dilkeshaveran": {
+   "kutlug": [
+    [
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Dügâh/Hüseynî"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ]
+  },
+  "rahatulervah": {
+   "kutlug": [
+    [
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Dügâh/Uzzâl",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ]
+  },
+  "ruyiirak": {
+   "ozkan": [
+    [
+     "Segâh/Segâh"
+    ],
+    [
+     "Irak/Hicâz"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ]
+  },
+  "revnaknuma": {
+   "ozkan": [
+    [
+     "Segâh/Segâh"
+    ],
+    [
+     "Segâh/Müstear",
+     "Irak/Hicâz"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ]
+  },
+  "huzzamicedid": {
+   "ozkan": [
+    [
+     "Segâh/Hüzzam"
+    ],
+    [
+     "Gerdâniye/Bûselik",
+     "Nevâ/Hicâz"
+    ],
+    [
+     "Irak/Segâh"
+    ]
+   ]
+  },
+  "sevkutarab": {
+   "kutlug": [
+    [
+     "Dügâh/Sabâ"
+    ],
+    [
+     "Çârgâh/Hicâz",
+     "Dügâh/Kürdî"
+    ],
+    [
+     "Acem Aşîrân/Nigâr"
+    ]
+   ]
+  },
+  "sevkaver": {
+   "ozkan": [
+    [
+     "Çârgâh/Rast"
+    ],
+    [
+     "Rast/Bûselik",
+     "Nevâ/Hicâz",
+     "Çârgâh/Nigâr"
+    ],
+    [
+     "Acem Aşîrân/Nigâr"
+    ]
+   ]
+  },
+  "nuhuft": {
+   "kutlug": [
+    [
+     "Nevâ/Bûselik"
+    ],
+    [
+     "Dügâh/Rast",
+     "Nevâ/Rast",
+     "Dügâh/Uşşak"
+    ],
+    [
+     "Hüseynî Aşîrân/Uşşak"
+    ]
+   ]
+  },
+  "canfeza": {
+   "ozkan": [
+    [
+     "Gerdâniye/Hicâz"
+    ],
+    [
+     "Çârgâh/Hicâz",
+     "Çârgâh/Nigâr",
+     "Acem Aşîrân/Nigâr"
+    ],
+    [
+     "Hüseynî Aşîrân/Kürdî"
+    ]
+   ]
+  },
+  "zirefkend": {
+   "kutlug": [
+    [
+     "Muhayyer/Bûselik"
+    ],
+    [
+     "Gerdâniye/Nigâr",
+     "Hüseynî/Bûselik",
+     "Çârgâh/Nigâr",
+     "Çârgâh/Nikriz"
+    ],
+    [
+     "Hüseynî Aşîrân/Sabâ"
+    ]
+   ]
+  },
+  "dilkeside": {
+   "kutlug": [
+    [
+     "Hüseynî/Perde",
+     "Dügâh/Hüseynî"
+    ],
+    [
+     "Dügâh/Kürdî"
+    ],
+    [
+     "Yegâh/Bûselik"
+    ]
+   ]
+  },
+  "nisabur": {
+   "kutlug": [
+    [
+     "Bûselik/Nişâbur"
+    ],
+    [
+     "Nevâ/Bûselik",
+     "Dügâh/Rast"
+    ],
+    [
+     "Bûselik/Nişâbur"
+    ]
+   ]
+  },
+  "gulizar": {
+   "kutlug": [
+    [
+     "Muhayyer/Perde",
+     "Hüseynî/Uşşak"
+    ],
+    [
+     "Hüseynî/Hüseynî"
+    ],
+    [
+     "Dügâh/Hüseynî"
+    ]
+   ]
+  },
+  "askefza": {
+   "ozkan": [
+    [
+     "Dügâh/Bûselik"
+    ],
+    [
+     "Hüseynî/Kürdî"
+    ],
+    [
+     "Hüseynî Aşîrân/Kürdî"
+    ]
+   ]
+  },
+  "ferahnuma": {
+   "ozkan": [
+    [
+     "Nevâ/Kürdî"
+    ],
+    [
+     "Rast/Bûselik"
+    ],
+    [
+     "Yegâh/Kürdî"
+    ]
+   ]
+  }
+ }
+}

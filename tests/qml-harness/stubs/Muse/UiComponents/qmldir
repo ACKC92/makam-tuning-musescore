@@ -1,0 +1,6 @@
+module Muse.UiComponents
+StyledTextLabel 1.0 StyledTextLabel.qml
+FlatButton 1.0 FlatButton.qml
+StyledDropdown 1.0 StyledDropdown.qml
+CheckBox 1.0 CheckBox.qml
+StyledFlickable 1.0 StyledFlickable.qml
