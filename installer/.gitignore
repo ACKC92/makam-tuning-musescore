@@ -1,0 +1,4 @@
+# Made by build.sh
+payload/
+rsrc_windows_amd64.syso
+dist/
