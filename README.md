@@ -1,4 +1,4 @@
-<h3 align="center"># Makam Tuning for MuseScore Studio</h3>
+<h3 align="center">Makam Tuning for MuseScore Studio</h3>
 
 <h3 align="center"><a href="https://ackc92.github.io/makam-tuning-musescore/">https://ackc92.github.io/makam-tuning-musescore/</a></h3>
 
