@@ -3,7 +3,9 @@
 // program creates this with Qt.createComponent and calls run(); it is not a plugin of its own and never shows a window.
 //
 // run(operation, options, env)
-//   operation: "analyse" | "tune" | "removeTuning" | "writeMarks" | "removeMarks" | "choices"
+//   operation: "analyse" | "tune" | "removeTuning" | "writeMarks" | "removeMarks" | "choices" | "notation" (is the
+//              score in a notation the plugin wrote) | "toWestern" | "toMakam" (Convert to Western notation and back) |
+//              "toMakamNotation" | "toWesternBack" (Convert to makam notation, which also tunes, and back)
 //   options:   the window's settings: { makam, period, profile, notation, keySignature, descendingRule, carrySigns,
 //              periodTuning, language } (all optional; "auto" where the window says Automatic)
 //   env:       what makam-score.js needs from the plugin API (see there)
@@ -20,7 +22,7 @@ QtObject {
 
     // Raised when run()'s operations or results change in a way a caller must know about. (The plug-in's own version
     // is the one in makam-tuning.qml.)
-    readonly property int apiVersion: 1
+    readonly property int apiVersion: 2
 
     property var seyirData: null
     property bool seyirLoaded: false
@@ -99,13 +101,36 @@ QtObject {
         if (operation === "removeMarks") return { ok: true, removed: MakamScore.removeMarks(env) }
         var col = MakamScore.collect(env)
         if (!col.refs.length) return { ok: false, error: "noNotes", score: scoreInfo(col) }
+        if (operation === "notation")
+            return { ok: true, notation: MakamScore.notationState(env, col), score: scoreInfo(col) }
+        if (operation === "toMakam")
+            return { ok: true, back: MakamScore.restoreNotation(env, col), score: scoreInfo(col) }
+        if (operation === "toWesternBack")
+            return { ok: true, back: MakamScore.restoreWesternNotation(env, col), score: scoreInfo(col) }
         if (operation === "removeTuning")
             return { ok: true, removed: MakamScore.removeTunings(env, col), score: scoreInfo(col) }
         var result = Makam.analyse(col.input, options(opts))
         if (!result || !result.ok) return { ok: false, error: result ? result.error : "noResult", score: scoreInfo(col) }
         var out = summary(result, col)
         if (operation === "analyse") return out
-        if (operation === "tune") { out.tuned = MakamScore.applyTunings(env, col, result); return out }
+        if (operation === "toWestern") {
+            var ws = MakamScore.notationState(env, col)
+            if (ws.westernInScope > 0 || ws.makamConvInScope > 0) return { ok: false, error: "alreadyWestern", score: scoreInfo(col) }
+            out.western = MakamScore.toWestern(env, col, result)
+            return out
+        }
+        if (operation === "toMakamNotation") {
+            var ns = MakamScore.notationState(env, col)
+            if (ns.westernInScope > 0 || ns.makamConvInScope > 0) return { ok: false, error: "alreadyConverted", score: scoreInfo(col) }
+            if (result.notation !== "western") return { ok: false, error: "notWestern", score: scoreInfo(col) }
+            out.makamNotation = MakamScore.toMakamNotation(env, col, result)
+            return out
+        }
+        if (operation === "tune") {
+            if (MakamScore.notationState(env, col).western > 0) return { ok: false, error: "westernNotation", score: scoreInfo(col) }
+            out.tuned = MakamScore.applyTunings(env, col, result)
+            return out
+        }
         if (operation === "writeMarks") {
             out.written = MakamScore.writeMarks(env, col, result, opts.language === "tr" ? "tr" : "en")
             return out

@@ -1,4 +1,5 @@
 .pragma library
+.import "makam-analysis.js" as Makam
 // Makam Tuning: the part that reads the score and writes to it (notes' tunings, çeşni texts). The window
 // (makam-tuning.qml) and makam-api.qml (the same work without a window, for programs that drive the score) both use it,
 // so they always do the same thing.
@@ -71,7 +72,8 @@ function addChord(env, out, chords, trefs, ch, tick, dur) {
         var n = notes[i]
         // tpc1 is the concert spelling; tpc the one shown now (a transposing instrument's written note, unless
         // Concert pitch is on), which the note's sign belongs to.
-        ns.push({ tpc: n.tpc1, tpcShown: n.tpc, pitch: n.pitch, acc: accidentalName(env, n.accidentalType), tieBack: !!n.tieBack })
+        ns.push({ tpc: n.tpc1, tpcShown: n.tpc, tpc2: n.tpc2, pitch: n.pitch, acc: accidentalName(env, n.accidentalType),
+                  tieBack: !!n.tieBack, tuning: Number(n.tuning) || 0 })
         if (Math.abs(Number(n.tuning) || 0) > 0.05) out.alreadyTuned++
         rs.push(n)
     }
@@ -119,7 +121,7 @@ function collect(env) {
         }
     } catch (e) {}
     var anyKey = false, customKey = false
-    var tracks = [], refs = []
+    var tracks = [], refs = [], keySigs = []
     var c = score.newCursor()
     for (var st = 0; st < score.nstaves; ++st) {
         var staff = score.staves[st]
@@ -163,7 +165,9 @@ function collect(env) {
             if (!ks || ks.type !== env.Element.KEYSIG) continue
             var name = ""
             try { name = String(ks.subtypeName()) } catch (e) {}
-            if (name && name.indexOf("/") < 0) customKey = true
+            var custom = !!name && name.indexOf("/") < 0
+            keySigs.push({ staff: st, tick: s.tick, custom: custom, el: ks })
+            if (custom) customKey = true
             else if (ks.concertKey !== undefined && ks.concertKey !== 0) anyKey = true
         }
     }
@@ -185,6 +189,7 @@ function collect(env) {
         tracks: tracks
     }
     out.refs = refs
+    out.keySigs = keySigs
     return out
 }
 
@@ -292,4 +297,417 @@ function removeMarks(env) {
     env.score.startCmd("Makam tuning: remove çeşni texts")
     try { n = removeMarksIn(env) } finally { env.score.endCmd() }
     return n
+}
+
+// ---- Western notation: Convert to Western notation / Back to makam notation. ----
+// The notes' makam spelling, sign and tuning are kept in the score (a meta tag, saved with the file), so the makam
+// notation can come back after the file is closed and opened again. A hidden donanım is shown again. One a standard key
+// signature took the place of cannot be made again by a plugin (plugins can only make standard ones): its signs are
+// written on the notes instead.
+var STATE_TAG = "makamTuningNotation"
+var SIGN_FOR_COMMAS = { "-1": "MIRRORED_FLAT", "1": "SHARP_SLASH", "-4": "FLAT_SLASH", "4": "SHARP", "-5": "FLAT",
+                        "5": "SHARP_SLASH3", "-8": "FLAT_SLASH2", "8": "SHARP_SLASH2", "0": "NATURAL",
+                        "-9": "FLAT2", "9": "SHARP2" }
+var LETTERS = ["C", "D", "E", "F", "G", "A", "B"]
+
+function readState(env) {
+    var s = null
+    try { s = JSON.parse(String(env.score.metaTag(STATE_TAG) || "")) } catch (e) {}
+    if (!s || s.v !== 1 || !s.notes) s = { v: 1, makam: "", donanim: {}, notes: {}, keys: [] }
+    return s
+}
+
+function writeState(env, s) {
+    var empty = !Object.keys(s.notes).length && !s.keys.length
+    env.score.setMetaTag(STATE_TAG, empty ? "" : JSON.stringify(s))
+}
+
+// A note's place in the score that survives saving: track, tick and its order among the track's notes at that tick.
+function noteKeys(col) {
+    return col.refs.map(function (tr, ti) {
+        var t = col.input.tracks[ti], seen = {}
+        return tr.map(function (ch, ci) {
+            var tick = t.chords[ci].tick
+            return ch.map(function () {
+                var k = seen[tick] || 0
+                seen[tick] = k + 1
+                return (t.staff * 4 + t.voice) + ":" + tick + ":" + k
+            })
+        })
+    })
+}
+
+// Where a stored note stands now. A note the plugin wrote in Western notation (d "w", or none in older files):
+// "western" (as converted), "makam" (as before), "same" or "edited" (changed since). One it wrote in makam notation
+// (d "m"): "makamConv" (as converted, whatever its tuning: Apply may tune it again), "westernOrig" (as before), "same"
+// or "edited".
+function entryState(env, e, n) {
+    // The sign is not compared: MuseScore puts in the sharps, flats and naturals a note needs by itself.
+    var tu = Number(n.tuning) || 0
+    if (e.d === "m") {
+        var conv = n.pitch === e.np && n.tpc1 === e.nt
+        var orig = n.pitch === e.p && n.tpc1 === e.t1 && Math.abs(tu - e.tu) < 0.05
+        if (conv && orig) {
+            // A B koma flat and a plain B have the same pitch and spelling: the sign or the tuning tells them apart.
+            if (e.na !== "NONE" && e.na !== e.a && accidentalName(env, n.accidentalType) === e.na) return "makamConv"
+            return Math.abs(tu - e.tu) >= 0.05 ? "makamConv" : "same"
+        }
+        return conv ? "makamConv" : orig ? "westernOrig" : "edited"
+    }
+    var western = n.pitch === e.np && n.tpc1 === e.nt && Math.abs(tu) < 0.05
+    var makam = n.pitch === e.p && n.tpc1 === e.t1 && Math.abs(tu - e.tu) < 0.05
+    if (western && makam) {
+        // The same note in both: its sign tells them apart, when it had one of its own (a koma flat on a B, say).
+        if (e.a === "NONE" || e.a === e.na) return "same"
+        return accidentalName(env, n.accidentalType) === e.a ? "makam" : "western"
+    }
+    return western ? "western" : makam ? "makam" : "edited"
+}
+
+function forEachNote(col, fn) {
+    var keys = noteKeys(col)
+    for (var ti = 0; ti < col.refs.length; ++ti)
+        for (var ci = 0; ci < col.refs[ti].length; ++ci)
+            for (var ni = 0; ni < col.refs[ti][ci].length; ++ni)
+                fn(ti, ci, ni, keys[ti][ci][ni], col.refs[ti][ci][ni],
+                   inSelection(col.sel, col.input.tracks[ti].staff, col.input.tracks[ti].chords[ci].tick))
+}
+
+// Is the score (or the selection) in a notation the plugin wrote? { western: notes it wrote in Western notation that
+// are still so, makamConv: notes it wrote in makam notation that are still so, edited: notes changed since, and the
+// same counts for the selection (InScope) }.
+function notationState(env, col) {
+    var s = readState(env)
+    var out = { western: 0, makam: 0, edited: 0, westernInScope: 0, makamInScope: 0, makamConv: 0, makamConvInScope: 0 }
+    if (!Object.keys(s.notes).length) return out
+    forEachNote(col, function (ti, ci, ni, key, n, inSel) {
+        var e = s.notes[key]
+        if (!e) return
+        var st = entryState(env, e, n)
+        if (st === "western") { out.western++; if (inSel) out.westernInScope++ }
+        else if (st === "makam") { out.makam++; if (inSel) out.makamInScope++ }
+        else if (st === "makamConv") { out.makamConv++; if (inSel) out.makamConvInScope++ }
+        else if (st === "edited") out.edited++
+    })
+    return out
+}
+
+// Key signatures of a staff, in time order: [{ tick, custom, key (concert sharps > 0, flats < 0) }].
+function keysOfStaff(env, st) {
+    var list = []
+    for (var s = env.score.firstSegment(env.KEYSIG); s; s = s.next) {
+        if (s.segmentType !== env.KEYSIG) continue
+        var ks = s.elementAt(st * 4)
+        if (!ks || ks.type !== env.Element.KEYSIG) continue
+        var name = ""
+        try { name = String(ks.subtypeName()) } catch (e) {}
+        list.push({ tick: s.tick, custom: !!name && name.indexOf("/") < 0, key: Number(ks.concertKey) || 0, el: ks })
+    }
+    return list
+}
+
+function keyAt(list, tick) {
+    var k = null
+    for (var i = 0; i < list.length && list[i].tick <= tick; ++i) k = list[i]
+    return k || { tick: 0, custom: false, key: 0 }
+}
+
+// The commas a standard key signature gives a letter (a sharp is a bakiye, a flat a küçük mücenneb, as MuseScore reads them).
+function keyCommas(key, letter) {
+    if (key > 0) return "FCGDAEB".indexOf(letter) < key && "FCGDAEB".indexOf(letter) >= 0 ? 4 : 0
+    if (key < 0) return "BEADGCF".indexOf(letter) < -key && "BEADGCF".indexOf(letter) >= 0 ? -5 : 0
+    return 0
+}
+
+// Writes the score (or the selection) in the nearest equal-tempered notes. result: the analysis (each note's perde).
+// With no selection, a custom key signature (donanım) is replaced by the standard one with the same sharps and flats,
+// or hidden when there is none. Returns { notes, key (the standard key signature put in, or null), removed (true when
+// a donanım was hidden) }.
+function toWestern(env, col, result) {
+    var out = { notes: 0, key: null, removed: false }
+    if (!result || !result.ok) return out
+    var makam = Makam.makamById(result.makam.id) || {}
+    var donanim = makam.donanim || {}
+    var s = readState(env)
+    // A new makam forgets notes stored for another one that are back in makam notation.
+    s.makam = result.makam.id
+    s.donanim = donanim
+    var std = Makam.donanimWesternKey(donanim)
+    env.score.startCmd("Convert to Western notation")
+    try {
+        var staffKeys = {}
+        if (!col.sel) {
+            var cur = env.score.newCursor()
+            col.keySigs.forEach(function (ks) {
+                if (!ks.custom || !ks.el.visible) return
+                if (std === null) {
+                    // No standard key signature has the same sharps and flats: the donanım is hidden (it stays in the
+                    // score, so it can come back exactly), and the notes it alters get their signs.
+                    ks.el.visible = false
+                    s.keys.push({ staff: ks.staff, tick: ks.tick, hidden: true })
+                    out.removed = true
+                } else {
+                    var k = env.newElement(env.Element.KEYSIG)
+                    k.concertKey = std
+                    cur.track = ks.staff * 4
+                    cur.rewindToTick(ks.tick)
+                    cur.add(k)
+                    s.keys.push({ staff: ks.staff, tick: ks.tick })
+                    out.key = std
+                }
+            })
+        }
+        forEachNote(col, function (ti, ci, ni, key, n, inSel) {
+            if (!inSel) return
+            var r = result.notes[ti][ci][ni]
+            if (!r) return
+            var old = s.notes[key]
+            if (old && (entryState(env, old, n) === "western" || (old.d === "m" && entryState(env, old, n) !== "westernOrig"))) return
+            var w = Makam.westernNote({ pitch: n.pitch, tpc: n.tpc1 }, r.abs)
+            var na = "NONE"
+            // Where the donanım stays (in a selection, or hidden), a letter it alters gets its sign on the note.
+            {
+                var st = col.input.tracks[ti].staff
+                var ksl = staffKeys[st] || (staffKeys[st] = keysOfStaff(env, st))
+                var at = keyAt(ksl, col.input.tracks[ti].chords[ci].tick)
+                var letter = LETTERS[Makam.tpcLetter(w.tpc)]
+                if (at.custom && donanim[letter] !== undefined) {
+                    var alt = Makam.tpcAlter(w.tpc)
+                    // A hidden donanım's koma and bakiye signs aren't counted by MuseScore, and it adds the naturals its
+                    // sharps and flats need by itself: so a natural is written only under one that shows.
+                    na = alt === 0 ? (at.el && !at.el.visible ? "NONE" : "NATURAL") : alt === 1 ? "SHARP" : alt === -1 ? "FLAT" : alt === 2 ? "SHARP2" : "FLAT2"
+                }
+            }
+            var e = { a: accidentalName(env, n.accidentalType), p: n.pitch, t1: n.tpc1, t2: n.tpc2,
+                      tu: Math.round((Number(n.tuning) || 0) * 10) / 10, np: w.pitch, nt: w.tpc, na: na }
+            n.accidentalType = env.Accidental[na]
+            n.pitch = w.pitch
+            n.tpc1 = w.tpc
+            n.tpc2 = w.tpc + (e.t2 - e.t1)
+            n.tuning = 0
+            s.notes[key] = e
+            out.notes++
+        })
+    } finally {
+        env.score.endCmd()
+    }
+    writeState(env, s)
+    return out
+}
+
+// Brings the makam notation back (the selection's notes only when there is one). Returns { notes, edited (notes changed since the conversion, left as they are),
+// keys (custom key signatures put back), signsWritten (notes that got the donanım's sign because it could not come back) }.
+function restoreNotation(env, col) {
+    var out = { notes: 0, edited: 0, keys: 0, signsWritten: 0 }
+    var s = readState(env)
+    env.score.startCmd("Back to makam notation")
+    try {
+        var cur = env.score.newCursor()
+        if (!col.sel) {
+            var keep = []
+            s.keys.forEach(function (k) {
+                if (k.d === "m") { keep.push(k); return }
+                if (k.hidden) {
+                    var list = keysOfStaff(env, k.staff)
+                    for (var i = 0; i < list.length; ++i)
+                        if (list[i].tick === k.tick && list[i].custom) { list[i].el.visible = true; out.keys++ }
+                    return
+                }
+                cur.track = k.staff * 4
+                cur.rewindToTick(k.tick)
+                // A custom donanım a standard key signature took the place of cannot be made again by a plugin: the
+                // part of it a standard key signature can show stays (or none), and the rest goes on the notes.
+                var plain = {}
+                for (var l in s.donanim) if (s.donanim[l] === 4 || s.donanim[l] === -5) plain[l] = s.donanim[l]
+                var std = Makam.donanimWesternKey(plain)
+                var k2 = env.newElement(env.Element.KEYSIG)
+                k2.concertKey = std === null ? 0 : std
+                cur.add(k2)
+            })
+            s.keys = keep
+        }
+        var staffKeys = {}
+        forEachNote(col, function (ti, ci, ni, key, n, inSel) {
+            if (!inSel) return
+            var e = s.notes[key]
+            if (!e || e.d === "m") return
+            var st0 = entryState(env, e, n)
+            if (st0 === "edited") { out.edited++; return }
+            if (st0 !== "western" && st0 !== "same") return
+            var acc = e.a
+            if (acc === "NONE") {
+                var letter = LETTERS[Makam.tpcLetter(e.t1)]
+                var c = s.donanim[letter]
+                if (c !== undefined) {
+                    var st = col.input.tracks[ti].staff
+                    var ksl = staffKeys[st] || (staffKeys[st] = keysOfStaff(env, st))
+                    var at = keyAt(ksl, col.input.tracks[ti].chords[ci].tick)
+                    if (!at.custom && keyCommas(at.key, letter) !== c && SIGN_FOR_COMMAS[String(c)]) {
+                        acc = SIGN_FOR_COMMAS[String(c)]
+                        out.signsWritten++
+                    }
+                }
+            }
+            n.accidentalType = env.Accidental[acc]
+            n.pitch = e.p
+            n.tpc1 = e.t1
+            n.tpc2 = e.t2
+            n.tuning = Math.round((e.tu + Makam.musescoreOffset(e.a, env.mscore) - Makam.musescoreOffset(acc, env.mscore)) * 10) / 10
+            // The note as it is now is its makam notation (with the sign written on it).
+            e.a = acc
+            e.tu = n.tuning
+            out.notes++
+        })
+    } finally {
+        env.score.endCmd()
+    }
+    writeState(env, s)
+    return out
+}
+
+// ---- Makam notation: Convert to makam notation / Back to Western notation. ----
+// The other way: a score written with Western sharps and flats gets the AEU sign of the perde the plugin reads for each
+// note, once a bar as engravers write it, and its tuning. The Western notation is kept in the same meta tag (d "m").
+
+// The bar a tick is in (col.input.measures holds each bar's first tick).
+function barOf(col, tick) {
+    var ms = col.input.measures, lo = 0, hi = ms.length - 1
+    while (lo < hi) {
+        var mid = (lo + hi + 1) >> 1
+        if (ms[mid] <= tick) lo = mid; else hi = mid - 1
+    }
+    return lo
+}
+
+// Writes the score (or the selection) in makam notation and tunes it. result: the analysis of the score as it is now
+// (Western notation: each note's perde and tuning). With no selection, a standard key signature stays where its sharps
+// and flats are the makam's perdes too (Rast's F sharp is eviç), and is taken out where they aren't (Hicâz's B flat is
+// dik kürdî, not kürdî): its signs then go on the notes. Returns { notes, keysRemoved, skipped (notes with no AEU sign
+// for their perde, left as they are) }.
+function toMakamNotation(env, col, result) {
+    var out = { notes: 0, keysRemoved: 0, skipped: 0 }
+    if (!result || !result.ok) return out
+    var s = readState(env)
+    var mscore = env.mscore
+    // Each note's new spelling, staff by staff in time order.
+    var byStaff = {}
+    forEachNote(col, function (ti, ci, ni, key, n, inSel) {
+        var tr = col.input.tracks[ti], tick = tr.chords[ci].tick
+        var r = result.notes[ti][ci][ni]
+        var item = { ti: ti, ci: ci, ni: ni, key: key, n: n, tick: tick, inSel: inSel, r: r, mk: null,
+                     tieBack: !!n.tieBack, seq: 0 }
+        var old = s.notes[key]
+        var busy = old && (old.d === "m" ? entryState(env, old, n) !== "westernOrig" : entryState(env, old, n) === "western")
+        if (inSel && r && !busy) item.mk = Makam.makamNote({ pitch: n.pitch, tpc: n.tpc1 }, r.abs)
+        if (inSel && r && !busy && !item.mk) out.skipped++
+        var list = byStaff[tr.staff] || (byStaff[tr.staff] = [])
+        item.seq = list.length
+        list.push(item)
+    })
+    env.score.startCmd("Convert to makam notation")
+    try {
+        var cur = env.score.newCursor()
+        for (var st in byStaff) {
+            var list = byStaff[st].sort(function (a, b) { return a.tick - b.tick || a.seq - b.seq })
+            var keys = keysOfStaff(env, Number(st)).filter(function (k) { return !k.custom })
+            // A standard key signature stays only if every note it alters is the makam's perde for that sign.
+            if (!col.sel) {
+                keys.forEach(function (k, i) {
+                    if (!k.key) return
+                    var end = i + 1 < keys.length ? keys[i + 1].tick : 1e12
+                    var clash = list.some(function (it) {
+                        if (!it.mk || it.tick < k.tick || it.tick >= end) return false
+                        var kc = keyCommas(k.key, LETTERS[it.mk.letter])
+                        var wAlt = Makam.tpcAlter(it.n.tpc1)
+                        return kc !== 0 && wAlt === (kc > 0 ? 1 : -1) && it.mk.commas !== kc
+                    })
+                    if (!clash) return
+                    var k2 = env.newElement(env.Element.KEYSIG)
+                    k2.concertKey = 0
+                    cur.track = Number(st) * 4
+                    cur.rewindToTick(k.tick)
+                    cur.add(k2)
+                    s.keys.push({ d: "m", staff: Number(st), tick: k.tick, key: k.key })
+                    out.keysRemoved++
+                    k.key = 0
+                })
+            }
+            // A sign once a bar: a note gets one when its letter and octave in that bar last had another.
+            var shown = {}
+            list.forEach(function (it) {
+                var kAt = keyAt(keys, it.tick)
+                if (!it.mk) {
+                    // A note left as it is still counts for the signs after it.
+                    var info = Makam.accidentalInfo(accidentalName(env, it.n.accidentalType))
+                    if (info && !it.tieBack)
+                        shown[barOf(col, it.tick) + ":" + Makam.tpcLetter(it.n.tpc1) + ":" + Makam.writtenOctave(it.n.pitch, it.n.tpc1)] = info.c
+                    return
+                }
+                var mk = it.mk, n = it.n
+                var bk = barOf(col, it.tick) + ":" + mk.letter + ":" + mk.oct
+                var before = shown[bk] !== undefined ? shown[bk] : keyCommas(kAt.key, LETTERS[mk.letter])
+                var acc = it.tieBack || before === mk.commas ? "NONE" : mk.sign
+                if (!it.tieBack) shown[bk] = mk.commas
+                var e = { d: "m", a: accidentalName(env, n.accidentalType), p: n.pitch, t1: n.tpc1, t2: n.tpc2,
+                          tu: Math.round((Number(n.tuning) || 0) * 10) / 10, np: mk.pitch, nt: mk.tpc, na: acc }
+                var tuning = it.r.tuning + 100 * (n.pitch - mk.pitch) + Makam.musescoreOffset(e.a, mscore)
+                             - Makam.musescoreOffset(acc, mscore)
+                n.accidentalType = env.Accidental[acc]
+                n.pitch = mk.pitch
+                n.tpc1 = mk.tpc
+                n.tpc2 = mk.tpc + (e.t2 - e.t1)
+                n.tuning = Math.round(tuning * 10) / 10
+                s.notes[it.key] = e
+                out.notes++
+            })
+        }
+    } finally {
+        env.score.endCmd()
+    }
+    s.makam = result.makam.id
+    writeState(env, s)
+    return out
+}
+
+// Brings the Western notation back (the selection's notes only when there is one), with no tuning: the notes' old
+// signs, and with no selection the key signatures that were taken out. Returns { notes, edited, keys }.
+function restoreWesternNotation(env, col) {
+    var out = { notes: 0, edited: 0, keys: 0 }
+    var s = readState(env)
+    env.score.startCmd("Back to Western notation")
+    try {
+        if (!col.sel) {
+            var cur = env.score.newCursor(), keep = []
+            s.keys.forEach(function (k) {
+                if (k.d !== "m") { keep.push(k); return }
+                var k2 = env.newElement(env.Element.KEYSIG)
+                k2.concertKey = k.key
+                cur.track = k.staff * 4
+                cur.rewindToTick(k.tick)
+                cur.add(k2)
+                out.keys++
+            })
+            s.keys = keep
+        }
+        forEachNote(col, function (ti, ci, ni, key, n, inSel) {
+            if (!inSel) return
+            var e = s.notes[key]
+            if (!e || e.d !== "m") return
+            var st = entryState(env, e, n)
+            if (st === "edited") { out.edited++; return }
+            if (st !== "makamConv" && st !== "same") return
+            n.accidentalType = env.Accidental[e.a]
+            n.pitch = e.p
+            n.tpc1 = e.t1
+            n.tpc2 = e.t2
+            // With no tuning, as the Western notation plays.
+            n.tuning = 0
+            e.tu = 0
+            out.notes++
+        })
+    } finally {
+        env.score.endCmd()
+    }
+    writeState(env, s)
+    return out
 }

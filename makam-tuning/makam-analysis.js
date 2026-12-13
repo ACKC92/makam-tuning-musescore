@@ -1045,3 +1045,82 @@ function perdeName(abs) {
     if (oct === 3) return "kaba " + names[0]
     return names[1] + " (" + oct + ")"
 }
+
+// ---- Western notation (Convert to Western notation). ----
+// The nearest key of an equal-tempered piano to a perde, by its AEU (Pythagorean) pitch, spelt on the note's own letter
+// (a büyük mücenneb, two semitones from its letter, moves to the next letter). n: { tpc (concert), pitch }; abs: the
+// perde the plugin reads (comma position, its octave may differ from the written one). Returns { pitch, tpc } (concert).
+var LETTER_SEMITONES = [0, 2, 4, 5, 7, 9, 11]
+var LETTER_TPC = [14, 16, 18, 13, 15, 17, 19]
+function westernNote(n, abs) {
+    var cls = mod(Math.round(pythagoreanCents(mod(abs, 53)) / 100), 12)
+    // The octave nearest the written note (a perde is at most a whole tone from its written letter's key).
+    var target = n.pitch + mod(cls - n.pitch + 6, 12) - 6
+    var L = tpcLetter(n.tpc)
+    var oct = writtenOctave(n.pitch, n.tpc)
+    var alter = target - (12 * (oct + 1) + LETTER_SEMITONES[L])
+    while (alter >= 2) {
+        if (L === 6) { L = 0; oct++ } else L++
+        alter = target - (12 * (oct + 1) + LETTER_SEMITONES[L])
+    }
+    while (alter <= -2) {
+        if (L === 0) { L = 6; oct-- } else L--
+        alter = target - (12 * (oct + 1) + LETTER_SEMITONES[L])
+    }
+    return { pitch: target, tpc: LETTER_TPC[L] + 7 * alter }
+}
+
+// A makam's donanım (letter -> commas) on a piano: each altered letter moved to its nearest key. Returns the standard key
+// signature with the same sharps or flats (sharps > 0, flats < 0, 0 for none), or null when there is none (Hicâz's
+// B flat with C and F sharp, for one).
+function donanimWesternKey(donanim) {
+    var alt = {}
+    for (var l in donanim) {
+        var L = D.LETTERS.indexOf(l)
+        if (L < 0) continue
+        var c = Math.round(pythagoreanCents(mod(D.NATURAL_COMMAS[L] + donanim[l], 53)) / 100)
+        var a = mod(c - LETTER_SEMITONES[L] + 6, 12) - 6
+        if (a) alt[l] = a
+    }
+    var keys = Object.keys(alt)
+    if (!keys.length) return 0
+    var sharps = "FCGDAEB", flats = "BEADGCF"
+    var dir = alt[keys[0]]
+    if (dir !== 1 && dir !== -1) return null
+    var order = dir > 0 ? sharps : flats
+    for (var i = 0; i < keys.length; ++i) {
+        if (alt[keys[i]] !== dir) return null
+        if (order.indexOf(keys[i]) >= keys.length) return null
+    }
+    return dir * keys.length
+}
+
+// ---- Makam notation (Convert to makam notation). ----
+// The AEU sign for a distance in commas from the natural letter, and the semitones MuseScore's own pitch moves by for
+// it (only the sharp and flat move it: MuseScore plays the other signs as the natural note plus some cents).
+var COMMA_SIGN = { "0": "NATURAL", "-1": "MIRRORED_FLAT", "1": "SHARP_SLASH", "-4": "FLAT_SLASH", "4": "SHARP",
+                   "-5": "FLAT", "5": "SHARP_SLASH3", "-8": "FLAT_SLASH2", "8": "SHARP_SLASH2" }
+var SIGN_SEMITONES = { NATURAL: 0, MIRRORED_FLAT: 0, SHARP_SLASH: 0, FLAT_SLASH: 0, SHARP: 1, FLAT: -1,
+                       SHARP_SLASH3: 0, FLAT_SLASH2: 0, SHARP_SLASH2: 0 }
+
+// A perde written in AEU on the note's own letter, or on the next letter when AEU has no sign for it there (a perde two
+// or three commas from the letter). n: { tpc (concert), pitch }; abs: the perde the plugin reads. Returns
+// { pitch, tpc (concert), letter, oct, commas, sign } or null.
+function makamNote(n, abs) {
+    var L0 = tpcLetter(n.tpc), oct0 = writtenOctave(n.pitch, n.tpc), best = null
+    ;[0, -1, 1].forEach(function (dl) {
+        var L = L0 + dl, oct = oct0
+        if (L < 0) { L = 6; oct-- }
+        if (L > 6) { L = 0; oct++ }
+        var c = mod(abs - D.NATURAL_COMMAS[L] + 26, 53) - 26
+        var sign = COMMA_SIGN[String(c)]
+        if (!sign) return
+        if (best && (dl !== 0 && (best.dl === 0 || Math.abs(c) >= Math.abs(best.commas)))) return
+        var alter = SIGN_SEMITONES[sign]
+        best = { dl: dl, letter: L, oct: oct, commas: c, sign: sign,
+                 pitch: 12 * (oct + 1) + LETTER_SEMITONES[L] + alter, tpc: LETTER_TPC[L] + 7 * alter }
+    })
+    if (!best || Math.abs(best.pitch - n.pitch) > 2) return null
+    delete best.dl
+    return best
+}

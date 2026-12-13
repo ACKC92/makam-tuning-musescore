@@ -94,15 +94,57 @@ for score_file in ("rast.json", "ussak.json"):
         check(name + ": tunings back to 0 alike", logs["api"]["tunings"] == logs["window"]["tunings"]
               and all(t == 0 for t in logs["api"]["tunings"] if select is None))
         check(name + ": same undo steps throughout", logs["api"]["cmds"] == logs["window"]["cmds"], (logs["api"]["cmds"], logs["window"]["cmds"]))
+        # Convert to Western notation and back.
+        before = json.loads(call("logs"))["api"]["spelling"]
+        call("clickWindow", "toWestern")
+        wr = json.loads(call("run", "toWestern", json.dumps(opts)))
+        logs = json.loads(call("logs"))
+        check(name + ": converted", wr.get("ok") and wr["western"]["notes"] > 0, wr)
+        check(name + ": same Western notes", logs["api"]["spelling"] == logs["window"]["spelling"]
+              and logs["api"]["tunings"] == logs["window"]["tunings"], (logs["api"]["spelling"][:6], logs["window"]["spelling"][:6]))
+        check(name + ": tuning refused in Western notation", select is not None or json.loads(call("run", "tune", json.dumps(opts))).get("error") == "westernNotation")
+        st = json.loads(call("run", "notation", "{}"))
+        check(name + ": reads as Western", st["notation"]["westernInScope"] > 0, st)
+        call("clickWindow", "toMakam")
+        back = json.loads(call("run", "toMakam", "{}"))
+        logs = json.loads(call("logs"))
+        check(name + ": back", back["ok"] and back["back"]["notes"] == wr["western"]["notes"], back)
+        check(name + ": makam notation back as it was", logs["api"]["spelling"] == before and logs["window"]["spelling"] == before)
+        check(name + ": same undo steps with the conversion", logs["api"]["cmds"] == logs["window"]["cmds"], (logs["api"]["cmds"][-4:], logs["window"]["cmds"][-4:]))
         an = json.loads(call("run", "analyse", json.dumps(opts)))
         check(name + ": analyse changes nothing", json.loads(call("logs"))["api"]["cmds"] == logs["api"]["cmds"])
         check(name + ": makam found", an["ok"] and an["makam"]["id"] in ("rast", "ussak"), an.get("makam"))
         view.deleteLater()
 
+# Convert to makam notation (a score in Western notation) and back, whole score and selection.
+for select in (None, (2, 3)):
+    name = f"rast_western.json {select or ''}"
+    view, call = session("rast_western.json", {"makamTuning/applyOnOpen": "false"}, select)
+    call("runWindow")
+    before = json.loads(call("logs"))["api"]["spelling"]
+    call("clickWindow", "toMakamConv")
+    mr = json.loads(call("run", "toMakamNotation", "{}"))
+    logs = json.loads(call("logs"))
+    check(name + ": converted to makam notation", mr.get("ok") and mr["makamNotation"]["notes"] > 0, mr)
+    check(name + ": same makam notes and tunings", logs["api"]["spelling"] == logs["window"]["spelling"]
+          and logs["api"]["tunings"] == logs["window"]["tunings"], (logs["api"]["tunings"][:8], logs["window"]["tunings"][:8]))
+    check(name + ": tuned as it converts", any(abs(t) > 1 for t in logs["api"]["tunings"]))
+    check(name + ": refused twice", json.loads(call("run", "toMakamNotation", "{}")).get("error") == "alreadyConverted")
+    st = json.loads(call("run", "notation", "{}"))
+    check(name + ": reads as converted", st["notation"]["makamConvInScope"] > 0, st)
+    call("clickWindow", "toWesternBack")
+    back = json.loads(call("run", "toWesternBack", "{}"))
+    logs = json.loads(call("logs"))
+    check(name + ": back", back["ok"] and back["back"]["notes"] == mr["makamNotation"]["notes"], back)
+    check(name + ": Western notation back as it was", logs["api"]["spelling"] == before and logs["window"]["spelling"] == before)
+    check(name + ": no tuning after going back", all(t == 0 for t in logs["api"]["tunings"]))
+    check(name + ": same undo steps", logs["api"]["cmds"] == logs["window"]["cmds"], (logs["api"]["cmds"], logs["window"]["cmds"]))
+    view.deleteLater()
+
 # Choices, and refusals.
 view, call = session("rast.json")
 ch = json.loads(call("run", "choices", "{}"))
-check("choices lists makams", ch["ok"] and len(ch["makams"]) >= 100 and ch["apiVersion"] == 1, len(ch.get("makams", [])))
+check("choices lists makams", ch["ok"] and len(ch["makams"]) >= 100 and ch["apiVersion"] == 2, len(ch.get("makams", [])))
 check("choices lists periods and tunings", {p["id"] for p in ch["tunings"]} == {"practice", "ottoman", "edvar", "aeu", "tet53"})
 check("unknown operation refused", json.loads(call("run", "explode", "{}"))["error"] == "unknownOperation")
 named = json.loads(call("run", "analyse", json.dumps({"makam": "hicaz"})))

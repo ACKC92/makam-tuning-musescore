@@ -203,5 +203,26 @@ check('Hisarbûselik: a plain F over hüseynî keeps its name', hbPlain.notes[0]
 check('Hisarbûselik: plain F and dik acem sound alike, about 105 c over hüseynî',
       near(plainF, komaF, 0.5) && near(plainF - hbE, 105.3, 0.5), { plainF, komaF, hbE })
 
+
+// Western notation: the nearest piano key, on the note's own letter.
+{
+    const spell = (tpc) => ['C','D','E','F','G','A','B'][E.tpcLetter(tpc)] + (E.tpcAlter(tpc) > 0 ? '#'.repeat(E.tpcAlter(tpc)) : 'b'.repeat(-E.tpcAlter(tpc)))
+    const w = (name, oct, pc) => { const n = note(name, oct); const r = E.westernNote(n, 53 * 4 + pc); return r.pitch + spell(r.tpc) }
+    check('Western: segâh on B is B', w('B', 4, 48) === '71B', w('B', 4, 48))
+    check('Western: dik kürdî on B is B flat', w('B', 4, 45) === '70Bb', w('B', 4, 45))
+    check('Western: nîm hicâz on C is C sharp', w('C', 5, 4) === '73C#', w('C', 5, 4))
+    check('Western: hicâz on C (küçük mücenneb) is C sharp', w('C', 5, 5) === '73C#', w('C', 5, 5))
+    check('Western: büyük mücenneb sharp on C moves to D', w('C', 5, 8) === '74D', w('C', 5, 8))
+    check('Western: büyük mücenneb flat on B moves to A', w('B', 4, 41) === '69A', w('B', 4, 41))
+    check('Western: dik bûselik on B is C', E.westernNote(note('B', 4), 53 * 4 + 52).pitch === 72)
+    check('Western key: Rast is one sharp', E.donanimWesternKey({ B: -1, F: 4 }) === 1)
+    check('Western key: Hicâz has none', E.donanimWesternKey({ B: -4, C: 4, F: 4 }) === null)
+    check('Western key: Kürdî-like B flat is one flat', E.donanimWesternKey({ B: -5 }) === -1)
+    check('Western key: Uşşak (only a koma) has no signs', E.donanimWesternKey({ B: -1 }) === 0)
+    let n = 0
+    D.MAKAMS.forEach(m => { if (E.donanimWesternKey(m.donanim || {}) !== null) n++ })
+    check('Western key: 72 makams have a standard key signature', n === 72, n)
+}
+
 console.log(`${passed} passed, ${failed} failed`)
 process.exit(failed ? 1 : 0)

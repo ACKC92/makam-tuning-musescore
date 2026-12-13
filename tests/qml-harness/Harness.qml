@@ -86,7 +86,9 @@ Rectangle {
     function tunings() {
         var log = score._log, by = {}
         log.notes.forEach(function (n) {
-            var k = n._acc + " pitch " + n.pitch + " -> " + n.tuning
+            var nm = n._acc
+            if (n.accidentalType !== Accidental[n._acc]) for (var a in Accidental) if (Accidental[a] === n.accidentalType) nm = a
+            var k = nm + " pitch " + n.pitch + " -> " + n.tuning
             by[k] = (by[k] || 0) + 1
         })
         var keys = Object.keys(by).sort()

@@ -16,7 +16,7 @@ function make(data, E) {
             tracks[si * 4 + vi] = v.chords.map(function (ch) {
                 if (!ch.notes.length) return { tick: ch.tick, el: { type: E.Element.REST, actualDuration: { ticks: ch.dur } } }
                 var notes = ch.notes.map(function (n) {
-                    var note = { tpc1: n.tpc, tpc: n.tpc, pitch: n.pitch, accidentalType: E.Accidental[n.acc || "NONE"],
+                    var note = { tpc1: n.tpc, tpc2: n.tpc, tpc: n.tpc, pitch: n.pitch, accidentalType: E.Accidental[n.acc || "NONE"],
                                  tieBack: n.tieBack ? {} : null, tuning: 0, _acc: n.acc || "NONE", _tick: ch.tick }
                     log.notes.push(note)
                     return note
@@ -42,6 +42,12 @@ function make(data, E) {
         c.rewindToTick = function (t) { c._i = 0; while (c._i < c._list.length && c._list[c._i].tick < t) c._i++ }
         // Adds a text at the cursor: the stand-in keeps it with the texts of that tick, as MuseScore's segment does.
         c.add = function (el) {
+            // A key signature takes the place of the staff's own (the stand-in has one per staff, at the start).
+            if (el.type === E.Element.KEYSIG) {
+                keyEls[Math.floor(c._track / 4)] = keyEl({ key: el.concertKey, custom: false })
+                log.cmds.push("keysig:" + el.concertKey)
+                return
+            }
             var it = c._list[c._i]
             if (!it) return
             el.track = c._track
@@ -51,7 +57,12 @@ function make(data, E) {
         }
         return c
     }
-    var keySegs = data.staves.map(function (st, si) { return st.keySig })
+    function keyEl(k) {
+        return { type: E.Element.KEYSIG, concertKey: k.key || 0, visible: true,
+                 subtypeName: function () { return k.custom ? "Custom" : "C major / A minor" } }
+    }
+    var keyEls = data.staves.map(function (st) { return st.keySig ? keyEl(st.keySig) : null })
+    var tags = {}
     var score = {
         title: data.meta.title || "", composer: data.meta.composer || "", scoreName: data.meta.fileName || "",
         nstaves: data.staves.length,
@@ -63,15 +74,13 @@ function make(data, E) {
                                       startStaff: data.selection.staff0, endStaff: data.selection.staff1 }
                                   : { isRange: false, startSegment: null, endSegment: null, startStaff: 0, endStaff: 0 },
         firstMeasure: measures[0],
-        metaTag: function (k) { return k === "subtitle" ? (data.meta.subtitle || "") : k === "composer" ? (data.meta.composer || "") : "" },
+        metaTag: function (k) { return tags[k] !== undefined ? tags[k] : k === "subtitle" ? (data.meta.subtitle || "") : k === "composer" ? (data.meta.composer || "") : "" },
+        setMetaTag: function (k, v) { tags[k] = v },
         newCursor: cursor,
         firstSegment: function (type) {
             if (type !== E.Segment.KeySig) return null
-            return { segmentType: E.Segment.KeySig, next: null, elementAt: function (track) {
-                var k = keySegs[Math.floor(track / 4)]
-                if (!k) return null
-                return { type: E.Element.KEYSIG, concertKey: k.key || 0,
-                         subtypeName: function () { return k.custom ? "Custom" : "C major / A minor" } } } }
+            return { segmentType: E.Segment.KeySig, next: null, tick: 0,
+                     elementAt: function (track) { return keyEls[Math.floor(track / 4)] || null } }
         },
         _remove: function (el) {
             for (var t in textsAt) {

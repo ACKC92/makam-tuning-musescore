@@ -40,6 +40,7 @@ MuseScore {
     property string lang: "en"
     property var result: null          // the latest analysis
     property var noteRefs: []          // the score's notes, in the same order as the analysis input
+    property var keySigs: []           // the score's key signatures
     property var input: null
     property var seyirData: null
     property string status: ""
@@ -64,6 +65,9 @@ MuseScore {
     property var sel: null
     property string scoreTitle: ""
     property int tunedCount: 0
+    property int makamConvInScope: 0   // notes the plugin wrote in makam notation (from Western) that are still so
+    property int westernNotes: 0       // notes the plugin wrote in Western notation that are still so
+    property int westernInScope: 0     // the same, in the selection (the whole score when there is none)
 
     Settings { id: store }
     FileIO { id: seyirFile }
@@ -107,6 +111,27 @@ MuseScore {
             usedRow: "%1 %2: %3 commas (%4), in %5 phrases",
             usedRowOne: "%1 %2: %3 commas (%4), in one phrase",
             remove: "Remove tuning",
+            toWestern: "Convert to Western notation",
+            toMakam: "Back to makam notation",
+            statusWestern: "%1 notes are now written with Western sharps and flats and play in equal temperament, as on a piano. Back to makam notation, or Edit > Undo, brings the makam notation back.",
+            statusWesternKey: "The custom key signature (donanım) was replaced with %1.",
+            keySharps: "%1 sharp", keySharpsMany: "%1 sharps", keyFlats: "%1 flat", keyFlatsMany: "%1 flats",
+            keyCount: ["", "one", "two", "three", "four", "five", "six", "seven"],
+            statusWesternNoKey: "The custom key signature (donanım) is gone, and its sharps and flats are now in front of the notes.",
+            statusMakamBack: "The makam notation is back: %1 notes have their old signs and tuning again.",
+            statusEditedKept: "%1 notes were edited after the conversion, so they stay in Western notation.",
+            statusInWestern: "The score is in Western notation now. Press Back to makam notation before tuning it.",
+            statusWesternSel: "%1 notes in the selection are now written with Western sharps and flats and play in equal temperament, as on a piano. The key signature stays as it was. Back to makam notation, or Edit > Undo, brings the makam notation back.",
+            statusMakamBackSel: "%1 notes in the selection have their old makam signs and tuning again.",
+            statusRestoreFallback: "A plug-in can't write a custom key signature back, so its signs are now in front of the notes.",
+            toMakamConv: "Convert to makam notation",
+            toWesternBack: "Back to Western notation",
+            statusMakamConv: "%1 notes are now written with makam signs and tuned for %2. Back to Western notation, or Edit > Undo, brings the original back.",
+            statusMakamConvSel: "%1 notes in the selection are now written with makam signs and tuned for %2. The key signature stays as it was. Back to Western notation, or Edit > Undo, brings the original back.",
+            statusMakamKeyRemoved: "The key signature was taken out, because its signs mean other perdes in this makam. The signs are now in front of the notes.",
+            statusWesternBack: "The Western notation is back: %1 notes have their old signs again, and no tuning.",
+            statusWesternBackSel: "%1 notes in the selection have their old Western signs again, and no tuning.",
+            statusEditedKeptMakam: "%1 notes were edited after the conversion, so they stay in makam notation.",
             close: "Close",
             apply: "Apply",
             automatic: "Automatic: %1",
@@ -196,7 +221,7 @@ MuseScore {
             direction: "%1 notes take the descending perde (%2).",
             directionOne: "1 note takes the descending perde (%2).",
             sources: "Sources and thanks",
-            sourcesText: "This plug-in was designed with MakamNetz (İTÜ Türk Musikisi Devlet Konservatuvarı) as its inspiration, and each makam's seyir in each period comes from MakamNetz. Many thanks to Prof. Dr. Ozan Baysal, Dr. Recep Gül and the MakamNetz team for their work. Measured pitches: Bozkurt, Yarman, Karaosmanoğlu & Akkoç (2009). Makam profiles: statistics from SymbTr (M. Kemal Karaosmanoğlu). Theory: Arel-Ezgi-Uzdilek as taught in İsmail Hakkı Özkan's Türk Mûsikîsi Nazariyatı ve Usûlleri. Periods: Kantemiroğlu, Abdülbâki Nâsır Dede, Hâşim Bey, Rauf Yekta and studies of them, listed in the plug-in's docs/research.md."
+            sourcesText: "This plug-in was designed with inspiration from MakamNetz (İTÜ Türk Musikisi Devlet Konservatuvarı), and each makam's seyir in each period comes from MakamNetz. Many thanks to Prof. Dr. Ozan Baysal, Asst. Prof. Dr. Recep Gül, Prof. Dr. Gözde Çolakoğlu Sarı, Yusuf Can Şeftali, Gümrah Sindar and Zülfü Yalçın for their work. Measured pitches: Bozkurt, Yarman, Karaosmanoğlu & Akkoç (2009). Makam profiles: statistics from SymbTr (Assoc. Prof. Dr. Mustafa Kemal Karaosmanoğlu). Theory: Arel-Ezgi-Uzdilek as taught in İsmail Hakkı Özkan's Türk Mûsikîsi Nazariyatı ve Usûlleri. Periods: Kantemiroğlu, Abdülbâki Nâsır Dede, Hâşim Bey, Rauf Yekta and studies of them, listed in the plug-in's docs/research.md."
         },
         tr: {
             language: "English",
@@ -235,6 +260,27 @@ MuseScore {
             usedRow: "%1 %2: %3 koma (%4), %5 kısımda",
             usedRowOne: "%1 %2: %3 koma (%4), bir kısımda",
             remove: "Akordu kaldır",
+            toWestern: "Batı notasyonuna çevir",
+            toMakam: "Makam notasyonuna dön",
+            statusWestern: "%1 nota Batı diyez ve bemolleriyle yazıldı, artık piyanodaki gibi eşit aralıklı akortla çalıyor. Makam notasyonuna dön düğmesi ya da Düzen > Geri al eski hâline getirir.",
+            statusWesternKey: "Özel donanımın yerine %1 donanım kondu.",
+            keySharps: "%1 diyezli", keySharpsMany: "%1 diyezli", keyFlats: "%1 bemollü", keyFlatsMany: "%1 bemollü",
+            keyCount: ["", "1", "2", "3", "4", "5", "6", "7"],
+            statusWesternNoKey: "Özel donanım kaldırıldı, işaretleri artık notaların önünde.",
+            statusMakamBack: "Makam notası geri geldi: %1 nota eski işaretine ve akorduna döndü.",
+            statusEditedKept: "Çevirdikten sonra değiştirilen %1 nota Batı yazımında kaldı.",
+            statusInWestern: "Nota şu an Batı yazımında. Akort etmek için önce Makam notasyonuna dön düğmesine basın.",
+            statusWesternSel: "Seçili kısımdaki %1 nota Batı diyez ve bemolleriyle yazıldı, artık piyanodaki gibi eşit aralıklı akortla çalıyor. Donanım değişmedi. Makam notasyonuna dön düğmesi ya da Düzen > Geri al eski hâline getirir.",
+            statusMakamBackSel: "Seçili kısımdaki %1 nota eski makam işaretine ve akorduna döndü.",
+            statusRestoreFallback: "Özel donanımı bir plug-in yeniden yazamıyor. Donanımın işaretleri notaların önüne yazıldı.",
+            toMakamConv: "Makam notasyonuna çevir",
+            toWesternBack: "Batı notasyonuna dön",
+            statusMakamConv: "%1 nota makam işaretleriyle yazıldı ve %2 makamına göre akort edildi. Batı notasyonuna dön düğmesi ya da Düzen > Geri al eski hâline getirir.",
+            statusMakamConvSel: "Seçili kısımdaki %1 nota makam işaretleriyle yazıldı ve %2 makamına göre akort edildi. Donanım değişmedi. Batı notasyonuna dön düğmesi ya da Düzen > Geri al eski hâline getirir.",
+            statusMakamKeyRemoved: "Donanım kaldırıldı, çünkü işaretleri bu makamda başka perdelere denk geliyor. İşaretler artık notaların önünde.",
+            statusWesternBack: "Batı notası geri geldi: %1 nota eski işaretine döndü, akordu kaldırıldı.",
+            statusWesternBackSel: "Seçili kısımdaki %1 nota eski Batı işaretine döndü, akordu kaldırıldı.",
+            statusEditedKeptMakam: "Çevirdikten sonra değiştirilen %1 nota makam yazımında kaldı.",
             close: "Kapat",
             apply: "Uygula",
             automatic: "Otomatik: %1",
@@ -324,7 +370,7 @@ MuseScore {
             direction: "%1 nota inişte inici perdeyi alıyor (%2).",
             directionOne: "1 nota inişte inici perdeyi alıyor (%2).",
             sources: "Kaynaklar ve teşekkürler",
-            sourcesText: "Bu plug-in MakamNetz'ten (İTÜ Türk Musikisi Devlet Konservatuvarı) ilham alınarak tasarlandı. Makamların her dönemdeki seyri de MakamNetz'ten alınmıştır. Plug-in'in çalışması için kaynak olarak kullandığım MakamNetz projesi için öncelikli olarak Prof. Dr. Ozan Baysal ve Dr. Recep Gül hocalarıma ve projede emeği geçen herkese teşekkürlerimi sunarım. Makam profilleri: SymbTr'den (M. Kemal Karaosmanoğlu) çıkarılan istatistikler. Nazariyat: İsmail Hakkı Özkan'ın Türk Mûsikîsi Nazariyatı ve Usûlleri'nde anlatıldığı haliyle Arel-Ezgi-Uzdilek. Dönemler: Kantemiroğlu, Abdülbâki Nâsır Dede, Hâşim Bey, Rauf Yekta ve onlar üzerine yapılan çalışmalar, plug-in'in docs/research.md dosyasında listelenmiştir."
+            sourcesText: "Bu plug-in MakamNetz'ten (İTÜ Türk Musikisi Devlet Konservatuvarı) ilham alınarak tasarlandı. Makamların her dönemdeki seyri de MakamNetz'ten alınmıştır. Plug-in'in çalışması için kaynak olarak kullandığım MakamNetz projesi için öncelikli olarak Prof. Dr. Ozan Baysal, Dr. Öğr. Üyesi Recep Gül ve Prof. Dr. Gözde Çolakoğlu Sarı hocalarıma ve Yusuf Can Şeftali, Gümrah Sindar ile Zülfü Yalçın'a teşekkürlerimi sunarım. Ölçülen perdeler: Bozkurt, Yarman, Karaosmanoğlu ve Akkoç (2009). Makam profilleri: SymbTr'den (Doç. Dr. Mustafa Kemal Karaosmanoğlu) çıkarılan istatistikler. Nazariyat: İsmail Hakkı Özkan'ın Türk Mûsikîsi Nazariyatı ve Usûlleri'nde anlatıldığı haliyle Arel-Ezgi-Uzdilek. Dönemler: Kantemiroğlu, Abdülbâki Nâsır Dede, Hâşim Bey, Rauf Yekta ve onlar üzerine yapılan çalışmalar, plug-in'in docs/research.md dosyasında listelenmiştir."
         }
     })
 
@@ -400,6 +446,9 @@ MuseScore {
         if (!noteRefs.length) { setStatus("error", t("statusNoNotes")); return }
         notesWithTuning = alreadyTuned
         analyse()
+        readNotation()
+        // A score the plugin wrote in Western notation is not tuned until its makam notation is back.
+        if (westernNotes > 0) { setStatus("pending", t("statusInWestern")); return }
         // A score whose notes already have tunings (by hand, or tuned before) is left as it is until Apply.
         if (alreadyTuned > 0) setStatus("pending", t("statusAlreadyTuned", alreadyTuned))
         // An uncertain makam (close to another, or not ending on its karar) waits for the musician's Apply.
@@ -430,6 +479,7 @@ MuseScore {
         scoreTitle = c.scoreTitle
         input = c.input
         noteRefs = c.refs
+        keySigs = c.keySigs
     }
 
     // ---- Analysis and tuning. ----
@@ -459,6 +509,91 @@ MuseScore {
         tuningCurrent = false
         notesWithTuning = 0
         setStatus("removed", t(sel ? "statusRemovedSel" : "statusRemoved", n))
+    }
+
+
+    // ---- Western notation (makam-score.js). ----
+    function readNotation() {
+        var st = MakamScore.notationState(env(), { input: input, refs: noteRefs, sel: sel })
+        westernNotes = st.western
+        westernInScope = st.westernInScope
+        makamConvInScope = st.makamConvInScope
+    }
+
+    // What the notation button does now: "toMakam" (back to the makam notation the plugin turned into Western),
+    // "toWesternBack" (back to the Western notation it turned into makam notation), "toMakamConv" (a score in Western
+    // notation into makam notation) or "toWestern".
+    function notationAction() {
+        if (westernInScope > 0) return "toMakam"
+        if (makamConvInScope > 0) return "toWesternBack"
+        if (result && result.ok && result.notation === "western") return "toMakamConv"
+        return "toWestern"
+    }
+
+    function notationButton() {
+        var a = notationAction()
+        if (a === "toMakam") toMakam()
+        else if (a === "toWesternBack") toWesternBack()
+        else if (a === "toMakamConv") toMakamConv()
+        else toWestern()
+    }
+
+    function toMakamConv() {
+        if (!result || !result.ok) return
+        var r = MakamScore.toMakamNotation(env(), { input: input, refs: noteRefs, sel: sel, keySigs: keySigs }, result)
+        var label = makamLabel(result.makam)
+        collect()
+        analyse()
+        readNotation()
+        notesWithTuning = alreadyTuned
+        applied = true
+        tuningCurrent = true
+        var text = t(sel ? "statusMakamConvSel" : "statusMakamConv", r.notes, label)
+        if (r.keysRemoved > 0) text += " " + t("statusMakamKeyRemoved")
+        setStatus("done", text)
+    }
+
+    function toWesternBack() {
+        var r = MakamScore.restoreWesternNotation(env(), { input: input, refs: noteRefs, sel: sel, keySigs: keySigs })
+        collect()
+        analyse()
+        readNotation()
+        notesWithTuning = alreadyTuned
+        tuningCurrent = false
+        var text = t(sel ? "statusWesternBackSel" : "statusWesternBack", r.notes)
+        if (r.edited > 0) text += " " + t("statusEditedKeptMakam", r.edited)
+        setStatus("removed", text)
+    }
+
+    function keyName(k) {
+        var n = Math.abs(k), w = words[lang] || words.en
+        return t(k > 0 ? (n > 1 ? "keySharpsMany" : "keySharps") : (n > 1 ? "keyFlatsMany" : "keyFlats"), w.keyCount[n])
+    }
+
+    function toWestern() {
+        if (!result || !result.ok) return
+        var r = MakamScore.toWestern(env(), { input: input, refs: noteRefs, sel: sel, keySigs: keySigs }, result)
+        collect()
+        readNotation()
+        notesWithTuning = alreadyTuned
+        tuningCurrent = false
+        var text = t(sel ? "statusWesternSel" : "statusWestern", r.notes)
+        if (r.key !== null && r.key !== 0) text += " " + t("statusWesternKey", keyName(r.key))
+        else if (r.removed) text += " " + t("statusWesternNoKey")
+        setStatus("removed", text)
+    }
+
+    function toMakam() {
+        var r = MakamScore.restoreNotation(env(), { input: input, refs: noteRefs, sel: sel, keySigs: keySigs })
+        collect()
+        analyse()
+        readNotation()
+        notesWithTuning = alreadyTuned
+        tuningCurrent = alreadyTuned > 0
+        var text = t(sel ? "statusMakamBackSel" : "statusMakamBack", r.notes)
+        if (r.edited > 0) text += " " + t("statusEditedKept", r.edited)
+        if (r.signsWritten > 0) text += " " + t("statusRestoreFallback")
+        setStatus(tuningCurrent ? "done" : "pending", text)
     }
 
     function changed(which, value) {
@@ -1064,6 +1199,11 @@ MuseScore {
                     enabled: plugin.notesWithTuning > 0
                     onClicked: plugin.removeTuning()
                 }
+                FlatButton {
+                    text: plugin.t(plugin.notationAction())
+                    enabled: plugin.westernInScope > 0 || plugin.makamConvInScope > 0 || (plugin.result !== null && plugin.result.ok)
+                    onClicked: plugin.notationButton()
+                }
                 Item { Layout.fillWidth: true }
                 FlatButton {
                     text: plugin.t("close")
@@ -1073,7 +1213,7 @@ MuseScore {
                     text: plugin.t("apply")
                     accentButton: true
                     // Nothing to apply again until a setting changes (or the tuning was removed).
-                    enabled: plugin.result !== null && plugin.result.ok && !plugin.tuningCurrent
+                    enabled: plugin.result !== null && plugin.result.ok && !plugin.tuningCurrent && plugin.westernNotes === 0
                     onClicked: plugin.applyTuning()
                 }
             }

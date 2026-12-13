@@ -37,6 +37,7 @@ Item {
     function logOf(s) {
         var l = s._log
         return { cmds: l.cmds, tunings: l.notes.map(function (n) { return Math.round(n.tuning * 1000) / 1000 }),
+                 spelling: l.notes.map(function (n) { return [n.pitch, n.tpc1, n.tpc2, n.accidentalType] }),
                  added: l.added.map(function (a) { return [a.tick, a.track, a.text, a.color] }),
                  removed: l.removed.map(function (r) { return [r.tick, r.text] }) }
     }
