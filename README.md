@@ -112,6 +112,12 @@ The window shows:
 - A transposing instrument's signs are read on its written notes.
 - The karar keeps its written pitch (A = 440 Hz), and the other perdes are tuned from it.
 
+## Without the window
+
+`makam-tuning/makam-api.qml` lets another plug-in do what the window does, without opening it: find the makam, tune
+the notes, write or remove the çeşni texts. `makam-score.js` holds the work on the score that both share, so they
+always give the same result. `run(operation, options, env)` in `makam-api.qml` describes the operations and options.
+
 ## The page
 
 `docs/index.html` is the plug-in's page, for GitHub Pages (Settings > Pages > Deploy from a branch > `main`, `/docs`).
@@ -142,6 +148,9 @@ The analysis (`makam-tuning/makam-analysis.js`) is plain JavaScript and is teste
   (`MAKAM_PERIODS` in `makam-theory-data.js`).
 - `tests/qml-harness/try_plugin.py` opens the plug-in's window outside MuseScore, with stand-ins for MuseScore's
   components, to try and picture it.
+- `tests/bridge/api_test.py` checks that `makam-api.qml` does exactly what the window does: the same tuning note by
+  note, the same çeşni texts, the same undo steps. `tests/bridge/scenarios.sh` runs the window itself through six
+  scores and settings; `tests/bridge/make_scores.py` makes their stand-in scores.
 
 The installer has its own tests (`go test ./...` in `installer/`), run by `installer/build.sh`.
 

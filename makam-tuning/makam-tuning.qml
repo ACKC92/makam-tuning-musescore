@@ -21,11 +21,12 @@ import FileIO 3.0
 
 import "makam-analysis.js" as Makam
 import "makam-theory-data.js" as TheoryData
+import "makam-score.js" as MakamScore
 
 MuseScore {
     id: plugin
 
-    version: "1.0.0"
+    version: "1.1.0"
     title: "Makam Tuning"
     description: "Finds the makam, the period and each passage's çeşni, then tunes every note to its perde for playback."
     pluginType: "dialog"
@@ -61,8 +62,6 @@ MuseScore {
     property int marksInScore: 0       // çeşni texts the plugin wrote, found in the score
     // A range selection when the window opened: only its notes are tuned (the makam is found from the whole score).
     property var sel: null
-    // The plugin's çeşni texts have a colour of their own, so that they (and only they) can be removed again.
-    readonly property color markColor: "#7a4bb0"
     property string scoreTitle: ""
     property int tunedCount: 0
 
@@ -93,7 +92,6 @@ MuseScore {
             removeMarks: "Remove çeşni texts",
             marksDone: "Added %1 çeşni texts above the notes. Edit > Undo takes them back.",
             marksRemoved: "Removed %1 çeşni texts.",
-            cesniMark: "%1 on %2",
             infoShow: "Show the makam and its çeşnis",
             infoHide: "Hide the makam and its çeşnis",
             diziHead: "Scale (dizi)",
@@ -222,7 +220,6 @@ MuseScore {
             removeMarks: "Çeşni yazılarını sil",
             marksDone: "Notaların üstüne %1 çeşni yazısı eklendi. Düzen > Geri al ile geri alabilirsiniz.",
             marksRemoved: "%1 çeşni yazısı silindi.",
-            cesniMark: "%2 %1",
             infoShow: "Makamı ve çeşnilerini göster",
             infoHide: "Makamı ve çeşnilerini gizle",
             diziHead: "Dizi",
@@ -389,14 +386,7 @@ MuseScore {
         }
     }
 
-    function isPartTab() {
-        try {
-            var ex = curScore.excerpts
-            for (var i = 0; i < ex.length; ++i)
-                if (ex[i].partScore && ex[i].partScore.is(curScore)) return true
-        } catch (e) {}
-        return false
-    }
+    function isPartTab() { return MakamScore.isPartTab(env()) }
 
     function start() {
         if (isPartTab()) { setStatus("error", t("statusPartTab")); return }
@@ -423,163 +413,23 @@ MuseScore {
         status = text
     }
 
-    // ---- Reading the score. ----
-    property var accNames: []
-    function accidentalName(v) {
-        if (!accNames.length) {
-            var list = ["NONE", "FLAT", "NATURAL", "SHARP", "SHARP2", "FLAT2", "SHARP3", "FLAT3", "NATURAL_FLAT",
-                "NATURAL_SHARP", "SHARP_SHARP", "FLAT_ARROW_UP", "FLAT_ARROW_DOWN", "NATURAL_ARROW_UP", "NATURAL_ARROW_DOWN",
-                "SHARP_ARROW_UP", "SHARP_ARROW_DOWN", "SHARP2_ARROW_UP", "SHARP2_ARROW_DOWN", "FLAT2_ARROW_UP",
-                "FLAT2_ARROW_DOWN", "ARROW_DOWN", "ARROW_UP", "MIRRORED_FLAT", "MIRRORED_FLAT2", "SHARP_SLASH",
-                "SHARP_SLASH4", "FLAT_SLASH2", "FLAT_SLASH", "SHARP_SLASH3", "SHARP_SLASH2", "SORI", "KORON",
-                "ONE_COMMA_FLAT", "ONE_COMMA_SHARP", "TWO_COMMA_FLAT", "TWO_COMMA_SHARP", "THREE_COMMA_FLAT",
-                "THREE_COMMA_SHARP", "FOUR_COMMA_FLAT", "FIVE_COMMA_SHARP"]
-            var a = []
-            list.forEach(function (n) {
-                var v2 = Accidental[n]
-                if (v2 !== undefined) a.push({ v: v2, n: n })
-            })
-            accNames = a
-        }
-        for (var i = 0; i < accNames.length; ++i)
-            if (accNames[i].v === v) return accNames[i].n
-        return "OTHER"
+    // ---- Reading the score (makam-score.js, shared with makam-api.qml). ----
+    // What makam-score.js needs from the plugin API.
+    function env() {
+        return { score: curScore, Element: Element, Accidental: Accidental, SCORE_START: Cursor.SCORE_START,
+                 KEYSIG: Segment.KeySig, newElement: function (t) { return newElement(t) },
+                 removeElement: function (e) { removeElement(e) }, colorEqual: Qt.colorEqual,
+                 mscore: { major: mscoreMajorVersion, minor: mscoreMinorVersion } }
     }
 
-    function textOf(e) {
-        try { return String(e.plainText !== undefined ? e.plainText : e.text || "") } catch (x) { return "" }
-    }
-
-    function isMark(e) {
-        try { return e.type === Element.STAFF_TEXT && Qt.colorEqual(e.color, markColor) } catch (x) { return false }
-    }
-    function inSelection(staff, tick) {
-        return !sel || (staff >= sel.staff0 && staff < sel.staff1 && tick >= sel.tick0 && tick < sel.tick1)
-    }
     function collect() {
-        alreadyTuned = 0
-        marksInScore = 0
-        sel = null
-        try {
-            var cs = curScore.selection
-            if (cs && cs.isRange && cs.startSegment)
-                sel = { tick0: cs.startSegment.tick, tick1: cs.endSegment ? cs.endSegment.tick : 1e12,
-                        staff0: cs.startStaff, staff1: cs.endStaff }
-        } catch (e) { sel = null }
-        var measures = []
-        // A jump that plays until a marker (D.C. al Fine, D.S. al Fine): the piece ends at the end of the bar that holds
-        // that marker, not at the last written bar, which then ends the meyan.
-        var untilLabel = "", markerEnd = {}
-        for (var m = curScore.firstMeasure; m; m = m.nextMeasure) {
-            measures.push(m.firstSegment.tick)
-            try {
-                var mels = m.elements
-                for (var j = 0; mels && j < mels.length; ++j) {
-                    var me = mels[j]
-                    if (me.type === Element.JUMP) {
-                        var until = String(me.playUntil || "").toLowerCase()
-                        if (until && until !== "end") untilLabel = until
-                    } else if (me.type === Element.MARKER && me.label) {
-                        markerEnd[String(me.label).toLowerCase()] = m.nextMeasure ? m.nextMeasure.firstSegment.tick : null
-                    }
-                }
-            } catch (e) {}
-        }
-        var endTick = untilLabel && markerEnd[untilLabel] ? markerEnd[untilLabel] : null
-        var texts = []
-        // Texts in the frames above the first bar (title, subtitle, composer as printed; MuseScore 4.6 and later).
-        try {
-            for (var mb = curScore.firstMeasure.prev; mb; mb = mb.prev) {
-                var els = mb.elements
-                for (var k = 0; els && k < els.length; ++k) texts.push(textOf(els[k]))
-            }
-        } catch (e) {}
-        var anyKey = false, customKey = false
-        var tracks = [], refs = []
-        var c = curScore.newCursor()
-        for (var st = 0; st < curScore.nstaves; ++st) {
-            var staff = curScore.staves[st]
-            try { if (staff.part && staff.part.hasDrumStaff && !staff.part.hasPitchedStaff) continue } catch (e) {}
-            for (var v = 0; v < 4; ++v) {
-                c.track = st * 4 + v
-                c.rewind(Cursor.SCORE_START)
-                var chords = [], trefs = []
-                while (c.segment) {
-                    var e = c.element
-                    if (e && e.type === Element.CHORD) {
-                        var graces = e.graceNotes
-                        for (var g = 0; graces && g < graces.length; ++g)
-                            addChord(chords, trefs, graces[g], c.tick, 0)
-                        addChord(chords, trefs, e, c.tick, durationOf(e))
-                    } else if (e && e.type === Element.REST) {
-                        chords.push({ tick: c.tick, dur: durationOf(e), notes: [] })
-                        trefs.push([])
-                    }
-                    // Texts written over the notes (staff, system and tempo texts): the makam's name is often there.
-                    if (v === 0 && texts.length < 300) {
-                        var ann = c.segment.annotations
-                        for (var a = 0; ann && a < ann.length; ++a) {
-                            if (isMark(ann[a])) { marksInScore++; continue }
-                            var tx = textOf(ann[a])
-                            if (tx) texts.push(tx)
-                        }
-                    }
-                    c.next()
-                }
-                var has = chords.some(function (x) { return x.notes.length > 0 })
-                if (has) {
-                    tracks.push({ staff: st, voice: v, chords: chords })
-                    refs.push(trefs)
-                }
-            }
-            // Key signatures: a standard one (sharps or flats), or a custom one MuseScore plays as naturals.
-            for (var s = curScore.firstSegment(Segment.KeySig); s; s = s.next) {
-                if (s.segmentType !== Segment.KeySig) continue
-                var ks = s.elementAt(st * 4)
-                if (!ks || ks.type !== Element.KEYSIG) continue
-                var name = ""
-                try { name = String(ks.subtypeName()) } catch (e) {}
-                if (name && name.indexOf("/") < 0) customKey = true
-                else if (ks.concertKey !== undefined && ks.concertKey !== 0) anyKey = true
-            }
-        }
-        scoreTitle = String(curScore.title || "") || texts[0] || String(curScore.scoreName || "")
-        input = {
-            meta: {
-                title: String(curScore.title || ""),
-                subtitle: String(curScore.metaTag("subtitle") || ""),
-                composer: String(curScore.composer || curScore.metaTag("composer") || ""),
-                workTitle: String(curScore.metaTag("workTitle") || ""),
-                fileName: String(curScore.scoreName || ""),
-                texts: texts
-            },
-            mscore: { major: mscoreMajorVersion, minor: mscoreMinorVersion },
-            measures: measures.length ? measures : [0],
-            endTick: endTick,
-            anyKeySignature: anyKey,
-            customKeySignature: customKey,
-            tracks: tracks
-        }
-        noteRefs = refs
-    }
-    function durationOf(e) {
-        try { return e.actualDuration.ticks } catch (x) {}
-        try { return e.duration.ticks } catch (x) {}
-        return 480
-    }
-    function addChord(chords, trefs, ch, tick, dur) {
-        var ns = [], rs = []
-        var notes = ch.notes
-        for (var i = 0; notes && i < notes.length; ++i) {
-            var n = notes[i]
-            // tpc1 is the concert spelling; tpc the one shown now (a transposing instrument's written note, unless
-            // Concert pitch is on), which the note's sign belongs to.
-            ns.push({ tpc: n.tpc1, tpcShown: n.tpc, pitch: n.pitch, acc: accidentalName(n.accidentalType), tieBack: !!n.tieBack })
-            if (Math.abs(Number(n.tuning) || 0) > 0.05) alreadyTuned++
-            rs.push(n)
-        }
-        chords.push({ tick: tick, dur: dur, notes: ns })
-        trefs.push(rs)
+        var c = MakamScore.collect(env())
+        alreadyTuned = c.alreadyTuned
+        marksInScore = c.marksInScore
+        sel = c.sel
+        scoreTitle = c.scoreTitle
+        input = c.input
+        noteRefs = c.refs
     }
 
     // ---- Analysis and tuning. ----
@@ -593,20 +443,7 @@ MuseScore {
 
     function applyTuning() {
         if (!result || !result.ok) return
-        var n = 0
-        curScore.startCmd("Makam tuning")
-        try {
-            for (var ti = 0; ti < noteRefs.length; ++ti)
-                for (var ci = 0; ci < noteRefs[ti].length; ++ci)
-                    for (var ni = 0; ni < noteRefs[ti][ci].length; ++ni) {
-                        var r = result.notes[ti][ci][ni]
-                        if (!r || !inSelection(input.tracks[ti].staff, input.tracks[ti].chords[ci].tick)) continue
-                        noteRefs[ti][ci][ni].tuning = r.tuning
-                        ++n
-                    }
-        } finally {
-            curScore.endCmd()
-        }
+        var n = MakamScore.applyTunings(env(), { input: input, refs: noteRefs, sel: sel }, result)
         tunedCount = n
         applied = true
         tuningCurrent = true
@@ -617,19 +454,7 @@ MuseScore {
     }
 
     function removeTuning() {
-        var n = 0
-        curScore.startCmd("Remove makam tuning")
-        try {
-            for (var ti = 0; ti < noteRefs.length; ++ti)
-                for (var ci = 0; ci < noteRefs[ti].length; ++ci)
-                    for (var ni = 0; ni < noteRefs[ti][ci].length; ++ni) {
-                        if (!inSelection(input.tracks[ti].staff, input.tracks[ti].chords[ci].tick)) continue
-                        noteRefs[ti][ci][ni].tuning = 0
-                        ++n
-                    }
-        } finally {
-            curScore.endCmd()
-        }
+        var n = MakamScore.removeTunings(env(), { input: input, refs: noteRefs, sel: sel })
         applied = false
         tuningCurrent = false
         notesWithTuning = 0
@@ -854,64 +679,16 @@ MuseScore {
         return out
     }
 
-    // ---- Çeşni texts in the score. ----
-    // Turkish locative after a perde name, as a proper noun: "Nevâ'da", "Rast'ta", "Eviç'te", "Hüseynî'de".
-    function locative(name) {
-        var words = String(name).split(" ").map(function (w) { return w.charAt(0).toLocaleUpperCase("tr-TR") + w.slice(1) })
-        var w = words.join(" "), lower = w.toLocaleLowerCase("tr-TR")
-        var vowel = "a"
-        for (var i = lower.length - 1; i >= 0; --i) {
-            var ch = lower[i]
-            if ("aıouâû".indexOf(ch) >= 0) { vowel = "a"; break }
-            if ("eiöüî".indexOf(ch) >= 0) { vowel = "e"; break }
-        }
-        var hard = "çfhkpsşt".indexOf(lower[lower.length - 1]) >= 0
-        return w + "'" + (hard ? "t" : "d") + vowel
-    }
-    function markText(mk) {
-        return lang === "tr" ? t("cesniMark", mk.cesni, locative(mk.perde)) : t("cesniMark", mk.cesni, mk.perde)
-    }
-    function removeMarksIn() {
-        var n = 0, c = curScore.newCursor()
-        for (var st = 0; st < curScore.nstaves; ++st) {
-            c.track = st * 4
-            c.rewind(Cursor.SCORE_START)
-            while (c.segment) {
-                var ann = c.segment.annotations
-                for (var i = ann ? ann.length - 1 : -1; i >= 0; --i)
-                    if (isMark(ann[i])) { removeElement(ann[i]); n++ }
-                c.next()
-            }
-        }
-        return n
-    }
+    // ---- Çeşni texts in the score (makam-score.js). ----
+    function markText(mk) { return MakamScore.markText(mk, lang) }
     function writeMarks() {
         if (!result || !result.ok || !result.marks.length) return
-        var tr = input.tracks[result.markTrack]
-        var n = 0
-        curScore.startCmd("Makam tuning: çeşni texts")
-        try {
-            removeMarksIn()
-            var c = curScore.newCursor()
-            c.track = tr.staff * 4 + tr.voice
-            result.marks.forEach(function (mk) {
-                c.rewindToTick(mk.tick)
-                var e = newElement(Element.STAFF_TEXT)
-                e.text = markText(mk)
-                e.color = markColor
-                c.add(e)
-                ++n
-            })
-        } finally {
-            curScore.endCmd()
-        }
+        var n = MakamScore.writeMarks(env(), { input: input, refs: noteRefs, sel: sel }, result, lang)
         marksInScore = n
         setStatus(tuningCurrent ? "done" : "pending", t("marksDone", n))
     }
     function removeMarks() {
-        var n = 0
-        curScore.startCmd("Makam tuning: remove çeşni texts")
-        try { n = removeMarksIn() } finally { curScore.endCmd() }
+        var n = MakamScore.removeMarks(env())
         marksInScore = 0
         setStatus(tuningCurrent ? "done" : "pending", t("marksRemoved", n))
     }

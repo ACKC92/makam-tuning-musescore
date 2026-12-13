@@ -277,7 +277,8 @@ func TestEnableNonASCIIFolder(t *testing.T) {
 }
 
 // The plug-in's files, as build.sh packs them.
-var pluginFiles = []string{"makam-tuning.qml", "makam-analysis.js", "makam-theory-data.js", "period-seyir-makamnetz.json", "makam-tuning.png"}
+var pluginFiles = []string{"makam-tuning.qml", "makam-analysis.js", "makam-theory-data.js", "makam-score.js", "makam-api.qml",
+	"period-seyir-makamnetz.json", "makam-tuning.png"}
 
 // The plug-in in the installer is the one in the plug-in's folder, every file of it.
 func TestPayloadMatchesPlugin(t *testing.T) {
