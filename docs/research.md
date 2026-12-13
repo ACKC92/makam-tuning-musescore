@@ -363,6 +363,17 @@ key signature 60.0%, Western sharps and flats 67.7%, flats for koma flats 64.2% 
   pitch.
 - MuseScore plays tunings in 2-cent steps.
 
+## 8. Western notation and back
+
+To Western notation, each note goes to the nearest key of an equal-tempered piano by its AEU (Pythagorean) pitch, on
+its own letter: segâh becomes B, eviç F♯. A büyük mücenneb, a whole tone from its letter, moves to the next letter. A
+donanım that matches a standard key signature becomes that key signature. One that doesn't is hidden, so it can come
+back exactly. To makam notation, each note gets the AEU sign of the perde the plug-in reads, on its own letter, once a
+bar. A standard key signature stays only where its sharps and flats are the makam's perdes too: Rast keeps G major's
+F♯, Hicâz loses D minor's B♭. The notes as they were are kept in the score file, so both directions can be undone
+after the file is saved. A plug-in can't write a custom key signature, so one that a standard key signature replaced
+comes back as signs on the notes.
+
 ## Sources
 
 - MuseScore Studio source code, https://github.com/musescore/MuseScore, tag v4.7.8.

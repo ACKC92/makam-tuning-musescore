@@ -78,8 +78,15 @@ The window shows:
   listed with their bars.
 - **Write çeşnis into the score** puts each phrase's çeşni above its last note as staff text ("Nevâ'da Bûselik" in
   Turkish, "Bûselik on nevâ" in English), leaving out a repeat of the one before. The texts have a colour of their own
-  (#7a4bb0), so **Remove çeşni texts** removes exactly those. This is the only button that changes the notation, and
-  Edit > Undo takes it back.
+  (#7a4bb0), so **Remove çeşni texts** removes exactly those. It adds only those texts, and Edit > Undo takes them
+  back.
+- **Convert to Western notation** rewrites the score (or the selection) with ordinary sharps and flats and no tuning,
+  as an equal-tempered piano would play it: each perde goes to its nearest key. A custom key signature becomes the
+  standard one with the same sharps and flats, or is hidden when there is none. **Back to makam notation** brings the
+  signs, the donanım and the tuning back, even after the file is closed and opened again. On a score written with
+  sharps and flats only, the same button reads **Convert to makam notation**: each note gets the AEU sign of the perde
+  the plug-in reads, once a bar, and is tuned. **Back to Western notation** undoes it. Edit > Undo takes either back
+  too.
 - **More settings**:
   - how to read the signs (Turkish signs, or sharps and flats only);
   - the key signature (as written, or the makam's donanım, for scores with a custom key signature);
@@ -115,7 +122,7 @@ The window shows:
 ## Without the window
 
 `makam-tuning/makam-api.qml` lets another plug-in do what the window does, without opening it: find the makam, tune
-the notes, write or remove the çeşni texts. `makam-score.js` holds the work on the score that both share, so they
+the notes, write or remove the çeşni texts, and convert the notation to Western or makam notation and back. `makam-score.js` holds the work on the score that both share, so they
 always give the same result. `run(operation, options, env)` in `makam-api.qml` describes the operations and options.
 
 ## The page

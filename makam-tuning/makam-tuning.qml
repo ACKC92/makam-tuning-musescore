@@ -26,7 +26,7 @@ import "makam-score.js" as MakamScore
 MuseScore {
     id: plugin
 
-    version: "1.1.0"
+    version: "1.2.0"
     title: "Makam Tuning"
     description: "Finds the makam, the period and each passage's çeşni, then tunes every note to its perde for playback."
     pluginType: "dialog"
